@@ -1,64 +1,86 @@
-# Naypyitaw Bite
+# SHWE · Myanmar ride demo
 
-**[App ကို စမ်းသုံးရန် · Open demo](https://pitshaw8-byte.github.io/naypyitaw-bite/)**　·　[Download standalone HTML](https://github.com/pitshaw8-byte/naypyitaw-bite/releases/latest/download/Naypyitaw-Bite.html)
+[**Open web demo**](https://pitshaw8-byte.github.io/naypyitaw-bite/) · [Download v2.0.0 source](https://github.com/pitshaw8-byte/naypyitaw-bite/archive/refs/tags/v2.0.0.zip) · [Classic demo](https://pitshaw8-byte.github.io/naypyitaw-bite/classic.html)
 
-နေပြည်တော်မှာ ဆိုင်ကယ်နဲ့ သုံးဘီးခေါ်ယူပုံကို မြန်မာဘာသာနဲ့ စမ်းကြည့်နိုင်တဲ့ ဝဘ်အက်ပ်ပါ။ မြေပုံပေါ်မှာ နေရာနှစ်ခု ထောက်ပြီး ခရီးခတွက်တာ၊ အနီးဆုံးယာဉ်ကို ခေါ်တာ၊ ယာဉ်ပိုင်ရှင်ဘက်က လက်ခံတာနဲ့ ငွေရှင်းတာအထိ ကိုယ်တိုင် စမ်းနိုင်ပါတယ်။
+**SHWE** သည် ဆိုင်ကယ်နှင့် သုံးဘီး ခရီးစဉ်များအတွက် မြန်မာဘာသာဖြင့် စမ်းသပ်နိုင်သော ဝဘ်အက်ပ်ဖြစ်ပါတယ်။ မူလ Naypyitaw Bite demo မှ ဆက်လက်တည်ဆောက်ထားပါတယ်။
 
-> **သရုပ်ပြစနစ်သာ ဖြစ်ပါတယ်။** ယာဉ်အစစ် မခေါ်ပါ။ SMS၊ ဖုန်းခေါ်ဆိုမှုနဲ့ ငွေပေးချေမှုတွေကို သရုပ်ပြထားပါတယ်။ ဖုန်းနှစ်လုံးကြား ချိတ်ဆက်ခြင်း မပါဝင်ပါ။ ကိုယ်ရေးအချက်အလက်၊ လိုင်စင်၊ ဓာတ်ပုံနဲ့ တည်နေရာ အစစ် မထည့်ပါနဲ့။
-
-![Naypyitaw Bite sign-in screen](docs/login.png)
-
-## ပထမခရီးစဉ် စမ်းကြည့်မယ်
-
-1. အပေါ်က App လင့်ခ်ကို ဖွင့်ပါ။ **ခရီးသည်** ကိုရွေးပြီး နမူနာနံပါတ် `09000000000` နဲ့ **OTP ရယူမည်** ကို နှိပ်ပါ။ ပေါ်လာတဲ့ ကုဒ်ကို ဖြည့်ပြီး အတည်ပြုပါ။
-2. **ယာဉ်ပိုင်ရှင်ဘက် သွားရန်** ကို နှိပ်ပြီး အသစ်ပွင့်လာတဲ့ tab မှာ **အချက်ပေးသံ ဖွင့်မည်** ကို နှိပ်ပါ။ အဲဒီ tab ကို ဖွင့်ထားပါ။
-3. ခရီးသည် tab မှာ ဆိုင်ကယ် သို့မဟုတ် သုံးဘီး ရွေးပါ။ **A** အတွက် သပြေကုန်းဈေး၊ **B** အတွက် မြို့မဈေးကို ရွေးကြည့်ပါ။ B ရွေးလိုက်တာနဲ့ ခရီးခပြပြီး ယာဉ်ခေါ်ပေးပါမယ်။
-4. ယာဉ်ပိုင်ရှင် tab မှာ ခရီးစဉ်ကို လက်ခံပြီး နမူနာဖုန်းခေါ်ပါ။ ခရီးသည် tab မှာ ဖုန်းကိုင်ပါ။ ယာဉ်ရောက်ကြောင်း အတည်ပြုပြီး ခရီးသည်မြင်ရတဲ့ PIN ကို ယာဉ်ပိုင်ရှင်ဘက်မှာ ဖြည့်ပါ။
-5. ခရီးစတင်ပြီး ငွေရှင်းပါ။ ပြေစာနဲ့ ခရီးစဉ်မှတ်တမ်းကို ကြည့်ပါ။
-
-စမ်းသပ်ရာမှာ browser တစ်ခုတည်း၊ profile တစ်ခုတည်းနဲ့ လင့်ခ်တစ်ခုတည်းကို သုံးပါ။ Browser က tab အသစ်ဖွင့်တာကို တားထားရင် [ယာဉ်အဖွဲ့ tab](https://pitshaw8-byte.github.io/naypyitaw-bite/#fleet) ကို သီးခြားဖွင့်နိုင်ပါတယ်။
-
-![Booking and offline road map](docs/map.png)
-
-## ပါဝင်တဲ့ အခန်းကဏ္ဍများ
-
-| အခန်းကဏ္ဍ | စမ်းသပ်နည်း |
+| စမ်းသပ်လိုသည့်အပိုင်း | ဖွင့်ရန် |
 | --- | --- |
-| ခရီးသည် | `09000000000` ဖြင့်ဝင်ပြီး နေရာ၊ ယာဉ်၊ ခရီးစဉ်နဲ့ အမှတ်ပေးမှုကို စမ်းပါ။ |
-| ယာဉ်ပိုင်ရှင် | `09000000005` နဲ့ဝင်ပြီး **နမူနာအချက်အလက် ဖြည့်ပေးရန်** ကို နှိပ်ပါ။ ယာဉ်၊ လိုင်စင်၊ နေရာတို့ကို စစ်ပြီး တင်ပါ။ |
-| စီမံသူ | [စီမံသူစာမျက်နှာ](https://pitshaw8-byte.github.io/naypyitaw-bite/#admin) မှာ Demo PIN `2468` နဲ့ ဝင်ပါ။ ယာဉ်ပိုင်ရှင်ကို အတည်ပြုပြီး လိုင်းဖွင့်ပါ။ ဈေးနှုန်းနဲ့ စောင့်ချိန်ကိုလည်း ပြင်နိုင်ပါတယ်။ |
-| ဖုန်းလက်ခံသူ | စီမံသူ tab မှာ နမူနာ PIN ရိုက်ပြီး **ဖုန်းလက်ခံသူအဖြစ် ဝင်မည်** ကို ရွေးပါ။ |
+| User နမူနာ Profile | [User demo](https://pitshaw8-byte.github.io/naypyitaw-bite/outputs/SHWE.html#demo-rider) |
+| Owner နမူနာ Profile | [Owner demo](https://pitshaw8-byte.github.io/naypyitaw-bite/outputs/SHWE.html#demo-driver) |
+| မူလခရီးခေါ်ယူမှု စမ်းသပ်ရန် | [Classic ride](https://pitshaw8-byte.github.io/naypyitaw-bite/classic.html) |
+| လမ်းကြောင်း၊ အကောင့်၊ Admin နှင့် Live Booking | [Local setup](#local-setup) |
 
-## ဈေးနှုန်းနှင့် ယာဉ်ရွေးချယ်မှု
+**စမ်းသပ်ရန်သာ** — အများသုံး demo တွင် နမူနာအချက်အလက်သာ သုံးပါ။ ယာဉ်အစစ်ခေါ်ခြင်း၊ ငွေလွှဲခြင်းနှင့် အရေးပေါ်ဝန်ဆောင်မှုသို့ ဆက်သွယ်ခြင်း မရှိပါ။ မြေပုံအတွက် တည်နေရာခွင့်ပြုချက်ကို ငြင်းနိုင်ပါတယ်။
 
-| ယာဉ် | အခြေခံခ | တစ်ကီလိုမီတာ | အနည်းဆုံးခ |
-| --- | ---: | ---: | ---: |
-| ဆိုင်ကယ် | 1,000 ကျပ် | 400 ကျပ် | 1,500 ကျပ် |
-| သုံးဘီး | 1,500 ကျပ် | 600 ကျပ် | 2,500 ကျပ် |
+## Screens
 
-လမ်းအကွာအဝေးအလိုက် ကျသင့်ငွေကို အခြေခံခနဲ့ပေါင်းပြီး ၁၀၀ ကျပ်ပြည့်အောင် အထက်သို့ ယူပါတယ်။ အနည်းဆုံးခထက် နည်းရင် အနည်းဆုံးခ ယူပါတယ်။ ဒါတွေက နမူနာနှုန်းထားတွေပါ။
+<p>
+<img src="docs/clean-login.png" width="30%" alt="SHWE local sign in">
+<img src="docs/clean-signup.png" width="30%" alt="SHWE local sign up">
+<img src="docs/team-list.png" width="30%" alt="Admin team demo">
+</p>
 
-ရွေးထားတဲ့ယာဉ်အမျိုးအစားထဲက အတည်ပြုပြီး လိုင်းဖွင့်ထားတဲ့ ယာဉ်တွေကို လာကြိုရမယ့် လမ်းအကွာအဝေးအလိုက် စီပါတယ်။ ပထမယာဉ်က ငြင်းရင် သို့မဟုတ် မူလစောင့်ချိန် ၄၅ စက္ကန့်ကျော်ရင် နောက်တစ်စီးကို ခေါ်ပေးပါတယ်။ တစ်ကြိမ်မှာ ခရီးတစ်ခုသာ စမ်းနိုင်ပါတယ်။
+## What's in v2.0.0
 
-## Run locally
+- **User** — motorcycle or three-wheeler selection, GPS pickup, destination pins, favorites, trip history and a road-based quote before booking.
+- **Owner** — profiles, approval, incoming offers, optional phone calls during accepted trips, ride PIN and earnings CSV.
+- **Finance** — select a month, Week 1–4 (1–7, 8–14, 15–21, 22–28) or custom dates. Month includes every date through month-end, including the 29th–31st. Local device time is used.
+- **Admin** — commission on Home, User and Owner management, team permissions, SHWE password recovery and activity logs.
+- **Safety** — optional family sharing during an active trip, SOS workflow and optional Maps traffic. Demo movement and demo payments are simulated.
+- **Layout** — Android-style 378 × 840 portrait preview on desktop and a responsive phone layout. This release is a browser project.
 
-Download the standalone HTML from Releases or clone the repository and open `index.html`. For consistent storage across tabs, serve the folder using a local static server.
+## Local setup
 
-```sh
-git clone https://github.com/pitshaw8-byte/naypyitaw-bite.git
-cd naypyitaw-bite
-python -m http.server 8000 --bind 127.0.0.1
-```
+GitHub Pages serves the static previews. Run the Node service on a Windows laptop for the SHWE booking and authentication APIs. Use Node.js 24 with npm and Edge. Run these commands in PowerShell from the project folder.
 
-Open [localhost:8000](http://127.0.0.1:8000/). The app uses plain HTML, CSS, JavaScript, Canvas, Web Audio and browser storage. There is no package installation or build step. GitHub Pages serves the root of `main`.
+~~~powershell
+npm ci
+npm test
+npm start
+~~~
 
-## Privacy and limits
+Open [SHWE Local](http://localhost:43127/) or [Admin](http://localhost:43127/admin). Choose **Demo** to try example accounts. Open separate browser profiles for separate signed-in sessions. Stop the local server with Ctrl+C.
 
-- Test data stays in browser local storage. To clear it, open **အကောင့် → သိမ်းထားသော ဒေတာ ရှင်းရန်**. The hosted and downloaded copies have separate storage.
-- Demo OTPs and the administrator PIN are visible by design. They do not protect real accounts. Use fictitious test values only.
-- The owner location picker can request location permission. Manual selection works without it. GPS tracking, background notifications, real calls, live dispatch between devices and payments are outside this release.
-- Routes use A* on a fixed local road graph. Closures, legal restrictions, traffic and road conditions may differ. Do not use this demo for navigation.
+### Road routing
 
-## Map attribution
+Install Java 17, set JAVA_HOME or put java on PATH, then run the following once before starting the server.
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The embedded Nay Pyi Taw extract is simplified and projected into local coordinates. To obtain the adapted database in JSON format, open **စမ်းသုံးနည်း → မြေပုံနှင့် ဒေတာ → မြေပုံဒေတာ JSON ရယူရန်**. The map data remains under ODbL 1.0.
+~~~powershell
+npm run routing
+npm start
+~~~
+
+The installer downloads GraphHopper 10.2 and the Myanmar OpenStreetMap extract. Allow several GB of disk space and memory. Wait for [routing health](http://localhost:43127/routing-health) to return ready=true before requesting quotes. Check %LOCALAPPDATA%\SHWE\Routing\service.log if import fails. Quotes use road distance. No straight-line fallback is billed.
+
+### Optional services
+
+| Setting | Configuration |
+| --- | --- |
+| Google sign-in | Set SHWE_GOOGLE_CLIENT_ID to your web OAuth client ID and authorize http://localhost:43127 as a JavaScript origin. |
+| Phone verification | Configure your own Twilio Verify account through outputs/SHWE-Local/Setup-SMS.ps1 or TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN and TWILIO_VERIFY_SERVICE_SID. SMS charges may apply. New accounts require phone verification. |
+| Maps and traffic | Set SHWE_MAPS_BROWSER_KEY to a Maps JavaScript API browser key restricted to your exact approved origins. |
+| Admin | Use a provisioned Google Admin or assigned Admin/Editor account. There is no default live administrator or shared login code. Fresh installs can use the isolated Admin demo. |
+| Family sharing | Local links stay on the laptop by default. The optional Start-Family-HTTPS.cmd uses a temporary external SSH tunnel for family viewing. Use test data and keep share links private. |
+
+Set environment variables before starting the server. Never commit credentials, database files or real customer data. SHWE password recovery does not change a Google password. The primary Google Admin requires Google sign-in.
+
+### Verification
+
+The test command runs the portrait sizing, GPS, earnings, team access and safety suites. To test routing, start the local graph first and run these in another PowerShell window.
+
+~~~powershell
+node work/mm-test.mjs
+node work/mm-clients.cjs
+~~~
+
+For browser tests, install Playwright locally with npm install --no-save playwright, then run node work/check-clean.cjs and node work/month-test.cjs with Edge installed and the server running.
+
+## Project files
+
+- [SHWE source](outputs/SHWE.html) and [local server](outputs/SHWE-Local/server.mjs)
+- [Admin dashboard](outputs/SHWE-Local/admin.html) and [access rules](outputs/SHWE-Local/admin.mjs)
+- [Map providers and attribution](docs/MAPS.md) — review usage terms before any commercial use.
+- [Original v1.0.0](https://github.com/pitshaw8-byte/naypyitaw-bite/tree/v1.0.0)
+
+This repository contains a development pilot. Review privacy, identity verification, payment integration, data licensing and deployment controls before operating a public ride service.

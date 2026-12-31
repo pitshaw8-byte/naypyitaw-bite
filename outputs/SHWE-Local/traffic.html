@@ -1,0 +1,83 @@
+<!doctype html><html lang="my"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;background:#e7f5ff;color:#113652;font:13px/2 "Myanmar Text",sans-serif}
+#map{height:100dvh;text-align:center}nav{position:absolute;top:9px;left:9px;display:flex;gap:4px}
+button{font:600 12px/1.8 "Myanmar Text",sans-serif;border:1px solid #d0e6f5;color:#123453;background:white;border-radius:12px;padding:7px 11px;box-shadow:0 2px 6px #10325322}
+button[aria-pressed=true]{color:white;background:#006bce}#credit{position:absolute;bottom:26px;left:6px;background:#fff;color:#143552;font:10px/1.5 sans-serif}
+[hidden]{display:none}
+</style>
+<div id="map">Google Maps …</div>
+<output id="movingTime" hidden style="position:absolute;top:55px;left:9px;background:#103452;color:white;border-radius:12px;padding:3px 10px;font-variant-numeric:tabular-nums"></output>
+<nav hidden><button id="sat" aria-pressed="false">ဂြိုဟ်တု</button><button id="traffic" aria-pressed="true">Traffic</button><button id="fit">ခရီးစဉ်</button></nav>
+<a id="credit" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright" hidden>Route © OpenStreetMap</a>
+<script>
+const box=document.getElementById('map'),nav=document.querySelector('nav'),sat=document.getElementById('sat'),toggle=document.getElementById('traffic')
+let map,d,route,pickup,traffic,meDot,meArea,failed=false,userMoved=false,signature='',marks=new Map()
+function unavailable(){
+ if(failed)return
+ failed=true;map=null;nav.hidden=true;box.textContent='Google Maps မရသေးပါ။'
+ parent.postMessage({type:'mapsUnavailable'},location.origin)
+}
+window.gm_authFailure=unavailable
+function fit(){
+ if(!map||!d)return
+ const bounds=new google.maps.LatLngBounds()
+ for(const p of [d.a,d.b,d.car,d.me,...d.route,...d.pickup])if(p)bounds.extend(p)
+ if(bounds.isEmpty()||bounds.getNorthEast().equals(bounds.getSouthWest())){
+  map.setCenter(d.car||d.a||d.me||d.center);map.setZoom(17)
+ }else map.fitBounds(bounds,{top:63,bottom:45,left:28,right:28})
+}
+function draw(){
+ if(!map||!d)return
+ try{
+  const timer=document.getElementById('movingTime')
+  timer.textContent=d.clock||'';timer.hidden=!d.clock
+  const key=JSON.stringify([d.a,d.b,d.follow])
+  const changed=signature!==key
+  if(changed){signature=key;userMoved=false}
+  route.setPath(d.route);pickup.setPath(d.pickup)
+  document.getElementById('credit').hidden=!(d.route.length||d.pickup.length)
+  // A centered GPS dot does not inherit the pixel offset of a speech bubble.
+  if(d.me){
+   if(!meDot){
+    meDot=new google.maps.Circle({clickable:false,strokeColor:'#fff',strokeWeight:2,fillColor:'#0879ff',fillOpacity:1,zIndex:9})
+    meArea=new google.maps.Circle({clickable:false,strokeWeight:1,strokeColor:'#0879ff',strokeOpacity:.4,fillColor:'#0879ff',fillOpacity:.1,zIndex:1})
+    const resize=()=>meDot.setRadius(7*156543.03392*Math.cos(d.me.lat*Math.PI/180)/2**map.getZoom())
+    map.addListener('zoom_changed',()=>{if(d.me&&map)resize()})
+   }
+   meDot.setCenter(d.me);meArea.setCenter(d.me)
+   meDot.setRadius(7*156543.03392*Math.cos(d.me.lat*Math.PI/180)/2**map.getZoom())
+   meArea.setRadius(d.accuracy||0)
+   meDot.setMap(map);meArea.setMap(map)
+  }else{meDot?.setMap(null);meArea?.setMap(null)}
+  for(const [id,position,content] of [['a',d.a,'A'],['b',d.b,'B'],['car',d.car,d.v?'🛺':'🛵']]){
+   let mark=marks.get(id)
+   if(!position){mark?.close();marks.delete(id);continue}
+   if(!mark){
+    mark=new google.maps.InfoWindow({position,content,disableAutoPan:true,headerDisabled:true})
+    marks.set(id,mark);mark.open({map,shouldFocus:false})
+   }else mark.setPosition(position)
+  }
+  if(d.follow&&d.car&&!userMoved){if(changed)map.setZoom(17);map.panTo(d.car)}
+  else if(changed)fit()
+ }catch{unavailable()}
+}
+window.initTraffic=()=>{
+ if(failed)return
+ try{
+  map=new google.maps.Map(box,{center:{lat:19.8,lng:96.05},zoom:12,disableDefaultUI:true,zoomControl:true,gestureHandling:'greedy',clickableIcons:false,tilt:0,renderingType:google.maps.RenderingType.VECTOR})
+  map.addListener('dragstart',()=>userMoved=true)
+  route=new google.maps.Polyline({map,strokeColor:'#0058d4',strokeOpacity:.82,strokeWeight:5})
+  pickup=new google.maps.Polyline({map,strokeColor:'#7839c4',strokeWeight:5})
+  traffic=new google.maps.TrafficLayer();traffic.setMap(map)
+  sat.onclick=()=>{const on=map.getMapTypeId()!=='hybrid';map.setMapTypeId(on?'hybrid':'roadmap');sat.setAttribute('aria-pressed',String(on));sat.textContent=on?'လမ်းမြေပုံ':'ဂြိုဟ်တု'}
+  toggle.onclick=()=>{const on=!traffic.getMap();traffic.setMap(on?map:null);toggle.setAttribute('aria-pressed',String(on))}
+  document.getElementById('fit').onclick=()=>{userMoved=true;fit()}
+  nav.hidden=false;draw()
+ }catch{unavailable()}
+}
+addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='route'){d=e.data;draw()}})
+parent.postMessage({type:'mapsReady'},location.origin)
+setTimeout(()=>{if(!map)unavailable()},15000)
+</script>
+<script async src="https://maps.googleapis.com/maps/api/js?key=BROWSER_KEY&loading=async&callback=initTraffic&v=weekly" onerror="unavailable()"></script></html>

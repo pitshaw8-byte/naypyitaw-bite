@@ -1,0 +1,45 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+const browser=await chromium.launch({channel:'msedge',headless:true})
+try{
+const p=await browser.newPage({viewport:{width:390,height:844},timezoneId:'America/New_York'})
+p.setDefaultTimeout(3000)
+p.on('pageerror',e=>console.error(e.message))
+await p.goto('http://localhost:43127/admin')
+const act=a=>p.locator('[data-act="'+a+'"]').first().click()
+await act('demo')
+
+await p.waitForSelector('[data-act="rate:1"]')
+await p.screenshot({path:'work/team-home.png'})
+await act('tab:4')
+
+assert.deepEqual(await p.locator('#roleTabs button').allInnerTexts(),['All','Admin Team','User','Owner'])
+await p.evaluate(()=>{const t=data.accounts.find(t=>t.access==='Admin');t.self=true;t.locked=true;data.demo=false;roleList()})
+await p.locator('#roleList button').filter({hasText:'Admin'}).first().click()
+await p.waitForSelector('[data-act^="accountReset:"]')
+await p.screenshot({path:'work/roles-primary.png'})
+assert.equal(await p.locator('[data-act^="accountRole:"]').count(),0)
+await act('allAccounts');await act('group:1')
+async function change(suffix){
+ await p.fill('#roleSearch',suffix)
+ await p.locator('#roleList button').first().click()
+ await p.locator('#panel [data-act^="person:"]').first().click()
+ await act('confirm')
+ await p.fill('#reason','Demo test')
+ await p.locator('#change .primary').click()
+ await p.waitForSelector('#overlay',{state:'hidden'})
+}
+await change('0004')
+assert.ok(await p.evaluate(()=>data.people.find(x=>x.id==='demo4').paused))
+await change('0004')
+assert.ok(!await p.evaluate(()=>data.people.find(x=>x.id==='demo4').paused))
+await act('group:2')
+await change('0002')
+assert.ok(await p.evaluate(()=>data.people.find(x=>x.id==='demo2').ready))
+await change('0002')
+assert.ok(!await p.evaluate(()=>data.people.find(x=>x.id==='demo2').ready))
+
+console.log('PASS primary Admin UI fixture, Role → User pause/resume, Owner approve/revoke on isolated demo')
+}finally{await browser.close()}
+})()

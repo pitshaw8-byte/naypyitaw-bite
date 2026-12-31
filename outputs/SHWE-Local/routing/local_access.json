@@ -1,0 +1,1 @@
+{"priority":[{"if":"road_access == PRIVATE || road_class == MOTORWAY","multiply_by":"0"}],"speed":[{"if":"true","limit_to":"70"}]}

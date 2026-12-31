@@ -1,0 +1,31 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+const browser=await chromium.launch({channel:'msedge',headless:true})
+try{
+const p=await browser.newPage({viewport:{width:378,height:840}})
+p.setDefaultTimeout(3500)
+p.on('pageerror',e=>console.error(e.message))
+await p.goto('http://localhost:43127/',{waitUntil:'domcontentloaded'})
+const act=a=>p.locator('[data-do="'+a+'"]').first().click()
+async function shot(name){
+ await p.waitForTimeout(1200)
+ console.log(name,await p.evaluate(()=>[document.querySelector('.portal').scrollHeight,document.querySelector('#googleBtn iframe')?.width,document.querySelector('#shPhone').parentElement.clientWidth,document.querySelector('#googleBtn')?.clientWidth]))
+ await p.screenshot({path:'work/clean-'+name+'.png'})
+}
+await p.waitForTimeout(2500);await p.check('#remember')
+await shot('login')
+await act('role:owner')
+await act('authview:signup')
+await shot('signup')
+await act('authview:login')
+await act('authview:reset')
+await shot('reset')
+await p.click('#useBackup')
+await p.waitForSelector('#shCode')
+await act('authview:login')
+await act('demoOptions')
+await p.waitForSelector('[data-do="pfdemo"]')
+console.log('PASS login, role, sign up, reset, recovery, demo')
+}finally{await browser.close()}
+})()

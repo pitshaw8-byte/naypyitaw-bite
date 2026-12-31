@@ -1,0 +1,182 @@
+<!doctype html><html lang="my"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHWE · မိသားစု</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e4f4ff;color:#102f50;font:14px/1.9 "Segoe UI","Myanmar Text",sans-serif}main{position:fixed;left:50%;top:50%;width:378px;height:840px;transform:translate(-50%,-50%) scale(var(--fit,1));background:#f5faff;overflow:auto;border-radius:32px;box-shadow:0 0 0 8px #102f50,0 16px 60px #112c5033}
+@media(max-width:449px){main{width:100%;height:100dvh;border-radius:0;transform:translate(-50%,-50%)}}
+header{padding:18px;background:white;display:flex;align-items:center;justify-content:space-between}header svg{width:102px}section{margin:16px;padding:16px;background:white;border:1px solid #dbe9f5;border-radius:20px}#top{background:linear-gradient(115deg,#054989,#008cdc);color:white;border:none}h2,p{margin:0}h2{font-size:18px}#plot{display:block;width:100%;background-color:#ebf6ff;background-image:linear-gradient(#d9ebf8 1px,transparent 1px),linear-gradient(90deg,#d9ebf8 1px,transparent 1px);background-size:26px 26px;border-radius:16px;margin:10px 0}a{display:block;padding:12px;text-decoration:none;text-align:center;background:#006ccc;color:#fff;border-radius:15px;margin-top:12px;font-weight:bold}small{color:#436884}b{color:#075b9e}#status{margin-top:7px}#position{font-size:16px;font-weight:bold}#track[hidden],a[hidden]{display:none}
+
+#top{margin:12px 14px 0;padding:12px 15px}#status{margin:0;font-size:12px}#track{margin:10px 14px;padding:13px}
+.vehicleRow,.buttons,.links{display:flex;gap:7px;justify-content:space-between;align-items:center}
+#plate{background:#103654;color:white;letter-spacing:.5px;border-radius:9px;font:700 14px/1.4 "Segoe UI","Myanmar Text",sans-serif;padding:8px 10px;overflow-wrap:anywhere;max-width:51%}
+#driver,#model{overflow-wrap:anywhere}#street{position:relative;margin-top:9px;background:#e1f1fb;border-radius:16px;overflow:hidden;aspect-ratio:306/252}
+#street svg,#street iframe{position:absolute;width:100%;height:100%;top:0;left:0;border:none;background:none;margin:0}
+#street a{position:absolute;bottom:0;right:0;color:#194768;background:#ffffffeb;padding:1px 5px;font:10px/1.5 sans-serif;margin:0;border-radius:4px}
+.buttons{justify-content:flex-start;margin:7px 0}button,.links a{border:none;font:600 12px/1.7 "Segoe UI","Myanmar Text",sans-serif;flex:1;border-radius:11px;cursor:pointer;padding:10px 4px;background:#e5f4ff;color:#005293;margin:0}button:disabled{opacity:.5}
+.links a:first-child{background:#0067be;color:white}.links{margin:9px 0 0}
+#position{font-size:14px;line-height:1.4}#who{display:block;font-size:12px}
+[hidden]{display:none!important}
+@media(max-width:365px){section,#top,#track{margin:7px;padding:9px}header{padding:8px 11px}header svg{width:76px}h2{font-size:14px}body{font-size:12px}#status{font-size:11px}#plate{font-size:12px}#street{max-height:42dvh}}
+</style>
+<main><header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 365 100"><defs><linearGradient id="azure" x2=".65" y2="1"><stop stop-color="#33ceff"/><stop offset=".58" stop-color="#039df3"/><stop offset="1" stop-color="#0066d9"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#azure)"/>
+<g transform="skewX(-12) translate(11 0)"><path fill="white" d="M58 21H40C15 21 13 51 34 56L58 61C62 62 61 67 57 67H23L15 80H58C81 80 84 52 63 48L39 43C33 42 34 35 40 35H56Z"/><path fill="#a2efff" d="M13 59H35L31 63H9Z"/></g>
+<path fill="#ffcf3e" fill-rule="evenodd" d="M71 46C68 42 58 32 58 24A13 13 0 1 1 84 24C84 32 74 42 71 46ZM71 18A6 6 0 1 0 71 30A6 6 0 1 0 71 18Z"/><g fill="#083565" transform="translate(130 24) skewX(-8)"><path d="M40 0H16C-4 0-5 27 12 30L26 33C31 34 30 40 25 40H1V52H26C46 52 48 25 30 22L16 19C11 18 12 12 17 12H40Z M49 0H62V20H80V0H93V52H80V32H62V52H49Z M99 0H113L120 32L129 0H140L149 32L156 0H170L156 52H143L134.5 23L126 52H113Z M176 0H215V12H189V20H212V31H189V40H216V52H176Z"/></g></svg><b>မိသားစု · ခရီးစဉ်</b></header><section id="top"><h2 id="title">ချိတ်ဆက်နေသည်…</h2><p id="status" role="status"></p></section><section id="track" hidden>
+<div class="vehicleRow"><b id="driver"></b><span id="plate"></span></div><small id="model"></small>
+<div id="street"><div id="normal"><svg viewBox="0 0 306 252" preserveAspectRatio="xMidYMid slice" role="img" aria-label="ယာဉ်နှင့် ခရီးလမ်းကြောင်း"><g id="tiles"></g><g id="plot"></g></svg><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a></div></div>
+<div class="buttons"><button id="focus">ယာဉ်နောက်လိုက်</button><button id="traffic" hidden>Traffic</button></div>
+<small>A · လာကြိုရာ　 B · သွားမည့်နေရာ</small><b id="who"></b><p id="position"></p><small id="age"></small><b id="movingTime" style="display:block;font-variant-numeric:tabular-nums"></b>
+<div class="links"><a id="trafficLink" target="_blank" rel="noopener noreferrer" hidden>Google Traffic ↗</a><a id="maps" target="_blank" rel="noopener noreferrer" hidden>နေရာကြည့်ရန် ↗</a></div>
+</section></main>
+<script>
+const el=id=>document.getElementById(id)
+function fit(){document.documentElement.style.setProperty('--fit',Math.min(1,(innerHeight-28)/840,(innerWidth-26)/378))}
+fit();onresize=fit
+if(location.protocol==='http:'&&location.hostname?.endsWith('.lhr.life'))location.replace('https://'+location.host+location.pathname+location.hash)
+const token=location.hash.slice(1),remoteDemo=/^test-[a-f0-9]{64}$/.test(token),demo=remoteDemo||/^demo-[a-f0-9]{48}$/.test(token)
+const channel=demo&&!remoteDemo?new BroadcastChannel('shwe-family-'+token):null
+let ended=false,polling=false,last=Date.now(),freshUntil=0,seq=0
+function points(s){
+ let x=0,y=0,i=0,arr=[]
+ function next(){
+  let n=0,b,k=0
+  do{if(i>=s.length||k>30)throw Error();b=s.charCodeAt(i++)-63;n+=(b&31)*2**k;k+=5}while(b>=32)
+  return n&1?-(n+1)/2:n/2
+ }
+ while(s&&i<s.length){x+=next();y+=next();arr.push({x,y})}
+ return arr
+}
+let follow=false,lastData=null,traffic=false,trafficFrame=null,layoutKey='',paths=[],approach=[]
+const configured='TRAFFIC_ENABLED'==='true'
+const latlng=p=>({lat:19.843-p.y/111200,lng:96.053+p.x/104800})
+const coord=p=>latlng(p).lat.toFixed(5)+', '+latlng(p).lng.toFixed(5)
+const safe=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<1000000&&Math.abs(p.y)<1500000
+function reset(text,stop=false){
+ el('title').textContent=text;el('status').textContent='';el('track').hidden=true
+ el('plot').innerHTML='';el('tiles').innerHTML='';layoutKey=''
+ for(const id of ['driver','plate','model','position','age','who','movingTime'])el(id).textContent=''
+ for(const id of ['maps','trafficLink']){el(id).hidden=true;el(id).removeAttribute('href')}
+ if(trafficFrame){trafficFrame.remove();trafficFrame=null}
+ el('normal').hidden=false;traffic=false;lastData=null;paths=[];approach=[]
+ freshUntil=0
+ if(stop){ended=true;channel?.close()}
+}
+function street(d,car,p){
+ const project=v=>{
+  const {lat,lng}=latlng(v)
+  return [(lng+180)/360,(1-Math.asinh(Math.tan(lat*Math.PI/180))/Math.PI)/2]
+ }
+ const focus=follow&&(car||p)
+ let minX=1,minY=1,maxX=0,maxY=0
+ for(const v of [d.a,d.b,car,p,...paths,...approach])if(safe(v)){
+  const [x,y]=project(v)
+  minX=Math.min(x,minX);minY=Math.min(y,minY);maxX=Math.max(x,maxX);maxY=Math.max(y,maxY)
+ }
+ const z=focus?17:Math.max(3,Math.min(17,Math.floor(Math.log2(Math.min(244/(maxX-minX),186/(maxY-minY))/256))))
+ const scale=256*2**z
+ const [cx,cy]=focus?project(focus):[(minX+maxX)/2,(minY+maxY)/2]
+ const left=Math.round(cx*scale)-153,top=Math.round(cy*scale)-126
+ const at=v=>{const [x,y]=project(v);return [Math.round(x*scale-left),Math.round(y*scale-top)]}
+ const density=(typeof devicePixelRatio==='number'&&devicePixelRatio>=1.5&&z<19)?2:1
+ const tileSize=256/density,level=z+(density===2?1:0)
+ let tiles=''
+ for(let i=Math.floor(left/tileSize);i<=Math.floor((left+306)/tileSize);i++)for(let j=Math.floor(top/tileSize);j<=Math.floor((top+252)/tileSize);j++)
+  tiles+='<image href="https://tile.openstreetmap.org/'+level+'/'+i+'/'+j+'.png" x="'+(i*tileSize-left)+'" y="'+(j*tileSize-top)+'" width="'+tileSize+'" height="'+tileSize+'"/>'
+ if(layoutKey!==tiles){el('tiles').innerHTML=tiles;layoutKey=tiles}
+ function line(list,c,dash=''){
+  const pts=list.filter(safe).map(at).join(' ')
+  return '<polyline points="'+pts+'" stroke="white" stroke-width="7" fill="none"/><polyline points="'+pts+'" stroke="'+c+'" stroke-width="4" '+dash+' fill="none" stroke-linejoin="round"/>'
+ }
+ function dot(v,c,label){
+  const [x,y]=at(v)
+  return '<g transform="translate('+x+' '+y+')"><circle r="12" fill="'+c+'" stroke="white" stroke-width="2"/><text y="4" text-anchor="middle" fill="white" font-size="12" font-weight="bold">'+label+'</text></g>'
+ }
+ let content=line(paths,'#006fe3')+line(approach,'#6551bb','stroke-dasharray="6 4"')+dot(d.a,'#005ca9','A')+dot(d.b,'#143452','B')
+ if(p&&d.role==='user'&&!demo)content+=dot(p,'#008461','●')
+ if(car){
+  const [x,y]=at(car)
+  const symbol=d.v?'<path d="M-10 4v-11H5l6 11Z M2-7V4 M-10 4h20"/>':'<path d="M-8 4h9l5-9H2M-7-1h6l2 5M5-5l3 9"/>'
+  content+='<g transform="translate('+x+' '+y+')"><circle r="17" fill="#0c3251" stroke="white" stroke-width="3"/><g fill="none" stroke="#ffdb57" stroke-linejoin="round" stroke-width="2">'+symbol+'<circle cx="-8" cy="5" r="3"/><circle cx="8" cy="5" r="3"/></g></g>'
+ }
+ el('plot').innerHTML=content
+}
+function update(){
+ if(!lastData||ended)return
+ const d=lastData,elapsed=Date.now()-last
+ const fresh=v=>safe(v)&&v.age+elapsed<60000?v:null
+ const p=fresh(d.fix),car=fresh(d.vehicle),target=car||p
+ const secs=d.phase===5&&Number.isFinite(d.movingMs)?Math.floor(d.movingMs/1000):0
+ const clock=secs>0?(demo?'Demo · ':'မောင်းချိန် ')+[Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(n=>String(n).padStart(2,'0')).join(':'):''
+ el('movingTime').textContent=clock
+ el('driver').textContent=d.driver?.name||'ယာဉ်ပိုင်ရှင်'
+ el('plate').textContent=d.driver?.plate||'—'
+ el('model').textContent=[d.v?'သုံးဘီး':'ဆိုင်ကယ်',d.driver?.brand,d.driver?.color].filter(Boolean).join(' · ')
+ el('who').textContent=car?(demo?'နမူနာယာဉ် တည်နေရာ':'ယာဉ်၏ လက်ရှိနေရာ'):p?'ယာဉ် GPS မရပါ · မျှဝေသူ၏ နေရာ':'GPS မရသေးပါ။ SHWE ကို ဖွင့်ထားပေးပါ။'
+ el('position').textContent=target?coord(target):''
+ el('age').textContent=target?'GPS · '+new Date(last-target.age).toLocaleTimeString():''
+ el('maps').hidden=!target||demo
+ if(target&&!demo)el('maps').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(coord(target))
+ else el('maps').removeAttribute('href')
+ el('trafficLink').textContent=car?'Google Traffic ↗':p?'Traffic · GPS ↗':'Traffic · A ↗'
+ el('trafficLink').hidden=false
+ el('trafficLink').href='https://www.google.com/maps/@?api=1&map_action=map&layer=traffic&zoom=15&center='+encodeURIComponent(coord(target||d.a))
+ el('focus').textContent=follow?'ခရီးတစ်လျှောက်':'ယာဉ်နောက်လိုက်'
+ el('focus').disabled=!car&&!follow
+ el('traffic').hidden=!configured
+ el('traffic').textContent=traffic?'မူလမြေပုံ':'Google Maps'
+ if(traffic&&trafficFrame){
+  trafficFrame.contentWindow?.postMessage({type:'route',clock,v:d.v,a:latlng(d.a),b:latlng(d.b),car:car?latlng(car):null,follow,route:paths.map(latlng),pickup:approach.map(latlng)},location.origin)
+ }else street(d,car,p)
+ const ages=[p,car].filter(Boolean).map(f=>last+60000-f.age)
+ freshUntil=ages.length?Math.min(...ages):0
+}
+function paint(d){
+ if(ended||document.hidden)return
+ if(!d)return reset('မျှဝေမှု ပြီးဆုံးပါပြီ။',true)
+ if(!safe(d.a)||!safe(d.b))return reset('ခရီးစဉ် ပြန်စစ်နေသည်…')
+ if(lastData?.geometry!==d.geometry)paths=points(d.geometry)
+ approach=d.phase<4?(demo?(d.pickupPath||[]).filter(safe):points(d.pickup)):[]
+ lastData=d;last=Date.now()
+ el('title').textContent=(demo?'DEMO · ':'')+(d.phase===5?'ခရီးသွားနေပါပြီ':d.phase===4?'လာကြိုရာ ရောက်ပါပြီ':'လာကြိုနေပါပြီ')
+ el('status').textContent=demo?'နမူနာယာဉ်':d.role==='user'?'ခရီးသည် မျှဝေထားသည်':'ယာဉ်ပိုင်ရှင် မျှဝေထားသည်'
+ el('track').hidden=false;update()
+}
+el('focus').onclick=()=>{follow=!follow;update()}
+el('traffic').onclick=()=>{
+ if(!configured)return
+ traffic=!traffic
+ el('normal').hidden=traffic
+ if(traffic){
+  trafficFrame=document.createElement('iframe')
+  trafficFrame.title='Google Maps';trafficFrame.referrerPolicy='origin';trafficFrame.src='/family/traffic'
+  trafficFrame.onload=()=>update()
+  el('street').appendChild(trafficFrame)
+ }else{trafficFrame?.remove();trafficFrame=null}
+ update()
+}
+if(typeof window!=='undefined')window.addEventListener('message',e=>{
+ if(!trafficFrame||e.source!==trafficFrame.contentWindow||e.origin!==location.origin)return
+ if(e.data?.type==='mapsReady')update()
+ if(e.data?.type==='mapsUnavailable'){
+  el('traffic').onclick()
+  el('traffic').textContent='Google Maps ↻'
+ }
+})
+if(channel)channel.onmessage=e=>paint(e.data)
+async function poll(){
+ if(ended||polling||document.hidden)return
+ if(channel){channel.postMessage('read');if(Date.now()-last>6500)reset('မူလ SHWE ထဲက မိသားစုမြင်ကွင်း ကြည့်မည်ကို နှိပ်ပါ။');return}
+ if(!remoteDemo&&!/^[a-f0-9]{64}$/.test(token))return reset('လင့်ခ် မမှန်ပါ။',true)
+ polling=true
+ const run=seq
+ try{
+  const res=await fetch('/family/read',{method:'POST',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify({token}),signal:AbortSignal.timeout(18000)})
+  if(run!==seq)return
+  if(res.status===410)return paint(null)
+  if(!res.ok)throw Error()
+  const data=await res.json()
+  if(run===seq)paint(data)
+ }catch{if(run===seq)reset('ချိတ်ဆက်မှု ပြတ်နေပါသည်။')}
+ finally{polling=false}
+}
+document.addEventListener('visibilitychange',()=>{if(ended)return;seq++;reset('ပြန်ချိတ်နေသည်…');if(!document.hidden)poll()})
+setInterval(()=>{if(freshUntil&&Date.now()>=freshUntil)update()},500)
+setInterval(poll,3000);poll()
+</script></html>

@@ -1,0 +1,440 @@
+<!doctype html><html lang="my"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHWE · Admin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#102f50;font:14px/1.85 "Segoe UI","Myanmar Text",sans-serif;background:radial-gradient(ellipse at top,#c5edff,#eff8ff 75%);display:grid;place-items:center;height:100dvh}button,input,select{font:inherit;border:0;color:inherit;border-radius:14px;background:white;padding:10px 12px;min-height:44px;max-width:100%}button{font-weight:650;cursor:pointer}button:active{transform:scale(.98)}button:focus-visible{outline:3px solid #10b9ff}input,select{width:100%;border:1px solid #d5e4ef;min-width:0}input:focus{outline:2px solid #09a5fd}h1,h2,p{margin:0}h1{font-size:20px}h2{font-size:15px}small{display:block;color:#58718d;font-size:12px}b,strong,span{overflow-wrap:anywhere;min-width:0}
+#phone{position:relative;display:flex;flex-direction:column;background:#f3f8fd;overflow:hidden;width:378px;height:840px;box-shadow:0 0 0 8px #132e47,0 20px 70px #07487242;border-radius:35px;position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--zoom,1))}
+@media(max-width:449px){#phone{width:100%;height:100dvh;box-shadow:none;border-radius:0;transform:translate(-50%,-50%)}}
+header,nav,.row,.line,.actions{display:flex;gap:9px;align-items:center;justify-content:space-between}
+header,nav{background:white;padding:10px 16px;border-bottom:1px solid #e2edf7}
+header svg{width:100px;display:block}header strong{margin-right:auto;font-size:11px;letter-spacing:1.3px;color:#59718a}
+nav{padding:6px 6px max(8px,env(safe-area-inset-bottom));gap:1px;border-top:1px solid #dfecf6}
+nav button{flex:1;padding:5px 0;font-size:11px;color:#53728d;white-space:nowrap}nav svg{display:block;margin:auto auto 3px}nav .on,.soft{background:#e3f4ff;color:#0067b9}
+main{flex:1;overflow:auto;padding:16px;scrollbar-width:thin;overscroll-behavior:contain}
+main>*+*,form>*+*{margin-top:12px}.card,.hero{padding:16px;border-radius:21px;background:white;border:1px solid #e2edf5;box-shadow:0 5px 14px #19568806}
+.hero{background:radial-gradient(circle at 100% 0%,#04bdff88 0 24%,#00a6ff55 24% 35%,transparent 35%),linear-gradient(125deg,#063b72,#0089dd);color:white;border:none}
+.hero strong{display:block;font-size:27px;font-variant-numeric:tabular-nums;margin:3px 0 10px}.hero small{color:#dbf4ff}.hero .row{border-top:1px solid #ffffff40;padding-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid>*{min-width:0;text-align:left}.grid b{display:block;font-size:21px}
+.line{padding:12px 0;border-radius:0;text-align:left;width:100%;font-size:13px}.line+.line{border-top:1px solid #e9f0f6}.line>span:first-child{flex:1}.list{padding:3px 14px}.tag{display:inline-block;padding:4px 9px;border-radius:12px;background:#e5f5ff;color:#0064ac;font-size:11px;font-weight:bold}.warn{background:#fff1cf;color:#805509}.ok{background:#dcf8ee;color:#006b54}.danger{background:#ffedf0;color:#b4233b}.primary{background:linear-gradient(120deg,#008ae2,#0064cb);color:white}.full{width:100%}.actions>*{flex:1}.empty{text-align:center;padding:25px;color:#52748a}.icon{padding:9px;display:grid;place-items:center}.muted{color:#58718d}.line b:last-child{text-align:right}.money{color:#0068bc}.login{padding-top:12%}.login h1{font-size:24px}.login .hero{padding:25px 21px}.login label{display:block;font-weight:bold}.login input{letter-spacing:2px;text-transform:uppercase}.login form{padding:20px}
+#overlay{position:absolute;inset:0;background:#031d3c75;display:flex;align-items:flex-end;z-index:4}#overlay[hidden],nav:empty{display:none}#panel{width:100%;max-height:92%;overflow:auto;padding:20px 18px max(22px,env(safe-area-inset-bottom));background:white;border-radius:26px 26px 0 0}#panel>*+*{margin-top:11px}#panel .line{margin:0}.line small{font-weight:400}#message{position:absolute;bottom:78px;left:18px;right:18px;text-align:center;background:#092f51;color:white;border-radius:16px;padding:12px;z-index:8;pointer-events:none}
+#filters{display:grid;grid-template-columns:1.2fr 1fr;gap:7px}#filters input{grid-column:1/-1}#filters select:only-of-type{grid-column:1/-1}.dots{margin:auto 0}.avatar{background:#e7f5ff;color:#006dbf;padding:8px;border-radius:14px;display:flex}.line .avatar{flex:none}.row select{width:auto;font-size:12px}.danger,.soft,.primary{font-size:13px}
+#sosBanner button{background:#b1173a;color:white;width:100%;border-radius:0;padding:10px;font-size:13px}
+#sosBanner .waiting{background:#fff3dc;color:#774500}
+#panel a{display:block;text-decoration:none;text-align:center;background:#e8f5ff;color:#07529c;padding:10px;border-radius:15px;font-weight:bold}
+
+.periodBtn{display:flex;align-items:center;gap:10px;width:100%;border:1px solid #d7e8f7;color:#064c87;font-size:13px}
+.periodBtn svg{color:#007bd6}.periodBtn span{margin-left:auto}
+#filters .periodBtn{grid-column:1/-1}
+.shortcuts,.days{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.shortcuts button{font-size:12px;padding:5px 1px;min-height:38px;border-radius:12px}
+.monthBar select{flex:1;padding:6px;font-size:14px;font-weight:650}
+.monthBar button{font-size:24px;padding:0;width:39px}
+.days{grid-template-columns:repeat(7,1fr);gap:4px 0;text-align:center;align-items:center}
+.days small{font-size:11px;padding:5px 0}
+.days button{padding:0;min-height:0;height:40px;font:600 14px system-ui;border-radius:24px}
+.days .between{background:#e4f3ff;color:#005497;border-radius:0}
+.days .today{box-shadow:inset 0 0 0 2px #0398ec}
+.days .edge{background:#0073d6;color:white}
+.days button:hover:not(.edge){background:#cdeeff}
+.selection{font-size:13px;color:#075fa4;text-align:center;padding:9px 0;background:#f1f8ff;border-radius:12px;font-weight:650}
+#roleTabs{display:flex;gap:3px;padding:4px;background:#e2effb;border-radius:15px}
+#roleTabs button{flex:1;background:transparent;color:#405b78;font-size:12px;padding:5px 1px}
+#roleTabs .active{background:white;color:#0064bc;box-shadow:0 2px 6px #14487312}
+#roleList .line>span:first-child{min-width:0;overflow-wrap:anywhere}
+#roleList b{color:#123555}
+#accountForm label{display:block;font-weight:bold;font-size:13px}
+#accountForm input,#accountForm select{margin-top:5px}
+#tempCode{font:600 15px monospace;word-break:break-all;background:#ebf7ff;color:#005695;padding:14px;border-radius:14px;text-align:center;user-select:all}
+#accountForm .permRow{display:flex;align-items:center;justify-content:space-between;padding:8px 0;min-height:43px;border-bottom:1px solid #e7eff6;font-weight:500}
+#accountForm .permRow input{appearance:none;flex:none;width:39px;min-height:23px;height:23px;padding:2px;border:0;background:#bed0df;margin:0;border-radius:16px;cursor:pointer}
+.permRow input:before{content:'';display:block;width:19px;height:19px;border-radius:50%;background:white;box-shadow:0 1px 3px #0002}
+#accountForm .permRow input:checked{background:#0076d8}
+.permRow input:checked:before{transform:translateX(16px)}
+#findForm input{flex:1;min-width:0}
+#findForm button{flex:none}
+#found:empty,#permissions:empty{display:none}
+#permissions small{color:#0061aa}
+#roleTabs button:nth-child(2){flex:1.45}
+#roleTabs+.primary{font-weight:700}
+
+.financeBar{grid-column:1/-1;display:grid;grid-template-columns:1fr 1.18fr;gap:8px;align-items:center}
+.financeBar button,.financeBar select{display:flex;align-items:center;justify-content:center;width:100%;min-width:0;gap:7px;background:white;color:#074e87;border-radius:14px;border:1px solid #cfe4f6;font:600 14px/1.5 "Segoe UI","Myanmar Text",sans-serif;min-height:46px;padding:7px}
+.financeBar select{font-size:13px;padding-left:12px}
+.financeBar svg{width:18px;height:18px;color:#0084e0}
+.financeBar .dateNote{grid-column:1/-1;text-align:center;color:#476480;font-size:12px}
+.fy{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font:bold 18px "Segoe UI",sans-serif}
+.fy button,.fmGrid button{background:#eff7ff;color:#075797;border-radius:14px;font:600 15px "Segoe UI",sans-serif;min-height:46px;padding:5px}
+.fy button{width:45px;font-size:22px}
+.fmGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fmGrid .picked{background:#0076d6;color:white}
+.fmGrid .current{box-shadow:inset 0 0 0 2px #10acff}
+.fmGrid .jumpNow{grid-column:1/-1;background:white;color:#006ac1}
+</style>
+<div id="phone"><header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 365 100"><defs><linearGradient id="azure" x2=".65" y2="1"><stop stop-color="#33ceff"/><stop offset=".58" stop-color="#039df3"/><stop offset="1" stop-color="#0066d9"/></linearGradient></defs><rect width="100" height="100" rx="24" fill="url(#azure)"/>
+<g transform="skewX(-12) translate(11 0)"><path fill="white" d="M58 21H40C15 21 13 51 34 56L58 61C62 62 61 67 57 67H23L15 80H58C81 80 84 52 63 48L39 43C33 42 34 35 40 35H56Z"/><path fill="#a2efff" d="M13 59H35L31 63H9Z"/></g>
+<path fill="#ffcf3e" fill-rule="evenodd" d="M71 46C68 42 58 32 58 24A13 13 0 1 1 84 24C84 32 74 42 71 46ZM71 18A6 6 0 1 0 71 30A6 6 0 1 0 71 18Z"/><g fill="#083565" transform="translate(130 24) skewX(-8)"><path d="M40 0H16C-4 0-5 27 12 30L26 33C31 34 30 40 25 40H1V52H26C46 52 48 25 30 22L16 19C11 18 12 12 17 12H40Z M49 0H62V20H80V0H93V52H80V32H62V52H49Z M99 0H113L120 32L129 0H140L149 32L156 0H170L156 52H143L134.5 23L126 52H113Z M176 0H215V12H189V20H212V31H189V40H216V52H176Z"/></g></svg><strong>ADMIN</strong><div id="mode"></div></header><aside id="sosBanner" aria-live="assertive"></aside><main></main><nav></nav><div id="overlay" hidden><section id="panel" role="dialog" aria-modal="true"></section></div><div id="message" hidden role="status"></div></div>
+<script>
+const $=s=>document.querySelector(s),main=$('main'),nav=$('nav'),overlay=$('#overlay'),panel=$('#panel')
+function fit(){document.documentElement.style.setProperty('--zoom',Math.min(1,(innerHeight-28)/840,(innerWidth-26)/378))}
+fit();onresize=fit
+const icons=['M3 10 12 3l9 7v11h-6v-7H9v7H3Z','M3 15l2-8h14l2 8v4H3zm1 0h16M6 19v2m12-2v2M7 12h1m8 0h1','M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 1 0 0 9M3 21a9 8 0 0 1 18 0','M5 8a2.5 2.5 0 1 0 0-5 2.5 2.5 0 1 0 0 5M5 8h11a3 3 0 1 1 0 6H8a3 3 0 1 0 0 6h8m3 2a2 2 0 1 0 0-4 2 2 0 1 0 0 4','M3 6h18v15H3zm0 0 15-3v3m3 6h-7v4h7','M20 10a8 8 0 1 0 0 5m0-11v6h-6','M18 6 6 18M6 6l12 12']
+const icon=i=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'
+const tabs=['ပင်မ','Owner','User','ခရီးစဉ်','Role'],vehicle=['ဆိုင်ကယ်','သုံးဘီး'],statuses=['ရှာနေသည်','စောင့်ဆိုင်း','လက်ခံပြီး','လာကြိုနေ','ရောက်ပြီ','ခရီးသွားနေ','ပြီးဆုံး','ပယ်ဖျက်','ယာဉ်မရ']
+icons[4]='M12 2 3 6v6q0 6 9 10 9-4 9-10V6Z M9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0 M7 17q5-7 10 0'
+const verbs={teamPermissions:'Permission ပြောင်းမည်',teamRole:'Role ပြောင်းမည်',teamReset:'Reset Code ထုတ်မည်',ack:'SOS လက်ခံမည်',resolve:'SOS ပိတ်မည်',approve:'အတည်ပြုမည်',revoke:'ယာဉ်ပြေးဆွဲခွင့် ရပ်မည်',pause:'ခရီးခေါ်ခွင့် ရပ်မည်',resume:'ခရီးခေါ်ခွင့် ပြန်ပေးမည်',cancel:'ခရီးပယ်ဖျက်မည်',rate:'နှုန်းပြောင်းမည်'}
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const money=n=>Number(n).toLocaleString('en-US')+' ကျပ်',stamp=t=>{
+ const d=new Date(t)
+ return dayLabel(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())
+}
+const btn=(cmd,label,cls='soft')=>'<button type="button" class="'+cls+'" data-act="'+cmd+'">'+label+'</button>'
+const line=(a,b)=>'<div class="line"><span>'+a+'</span><b>'+b+'</b></div>',tag=(x,c='')=>'<span class="tag '+c+'">'+x+'</span>'
+const opt=(id,items,val)=>'<select aria-label="'+('အခြေအနေ')+'" id="'+id+'">'+items.map((x,i)=>'<option value="'+i+'" '+(val===i?'selected':'')+'>'+x+'</option>').join('')+'</select>'
+
+// Local calendar dates. Four 7-day ranges. Month includes days 29 through the final day.
+const finMonths='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
+const finKey=d=>d.getFullYear()*12+d.getMonth()
+function finWeeks(key){
+ const y=Math.floor(key/12),m=key%12
+ return [1,8,15,22].map(day=>[new Date(y,m,day),new Date(y,m,day+6)])
+}
+function financeBar(key,week,note=''){
+ const options=finWeeks(key).map(([a,b],i)=>'<option value="'+i+'" '+(i===week?'selected':'')+'>Week '+(i+1)+' · '+a.getDate()+(a<b?'–'+b.getDate():'')+'</option>').join('')
+ const label=finMonths[key%12]+' '+Math.floor(key/12)
+ return '<div class="financeBar"><button type="button" data-act="finOpen"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 2v6m10-6v6M3 11h18"/></svg>'+label+' ⌄</button>'+
+ '<select id="finWeek" aria-label="Month / Week"><option value="-1">Month</option>'+options+(note?'<option value="note" disabled selected>Custom</option>':'')+'</select>'+(note?'<div class="dateNote">'+note+'</div>':'')+'</div>'
+}
+let finYear
+function finPicker(key,delta){
+ finYear=delta?Math.max(1900,Math.min(9999,finYear+delta)):Math.floor(key/12)
+ const button=(action,label,cls='')=>'<button type="button" data-act="'+action+'" class="'+cls+'">'+label+'</button>'
+ const months=finMonths.map((v,i)=>{
+  const k=finYear*12+i
+  return button('finPick:'+k,v,(k===key?'picked ':'')+(k===finKey(new Date())?'current':''))
+ }).join('')
+ show('လရွေးပါ','<div><div class="fy">'+button('finYear:-1','‹')+finYear+button('finYear:1','›')+'</div><div class="fmGrid">'+months+button('finPick:now','ယခုလ','jumpNow')+button('finDates','ရက်ရွေးရန်…','jumpNow')+'</div></div>')
+}
+
+let financeMonth=null,financeWeek=-1
+const adminMonth=()=>financeMonth??finKey(new Date())
+function selectFinance(key,index=-1){
+ financeMonth=key;financeWeek=index;period=7
+ overlay.hidden=true;limit=20;logOpen=false;draw()
+}
+let expiryTimer,data,tab=0,period=7,filter=0,query='',limit=20,pending,busy=false,timer,logOpen=false
+const periods=['ကာလအားလုံး','ယနေ့','ယခုအပတ်','ယခုလ','ယခုနှစ်','မနေ့က']
+const pad=n=>String(n).padStart(2,'0')
+const dayLabel=d=>[d.getFullYear(),pad(d.getMonth()+1),pad(d.getDate())].join('-')
+const dateAt=(d,offset=0)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+offset)
+const formatRange=([a,b])=>!a?periods[0]:!b||+a===+b?dayLabel(a):dayLabel(a)+' – '+dayLabel(b)
+let custom=[],draft=[],choice=0,cursor
+function bounds(i,now=new Date()){
+ const d=dateAt(now),y=d.getFullYear(),m=d.getMonth()
+ const week=finWeeks(finKey(d))[Math.floor((d.getDate()-1)/7)]||[new Date(y,m,29),new Date(y,m+1,0)]
+ if(i===7){
+  const weeks=finWeeks(adminMonth())
+  return weeks[financeWeek]||[weeks[0][0],new Date(weeks[0][0].getFullYear(),weeks[0][0].getMonth()+1,0)]
+ }
+ return [[],[d,d],week,[new Date(y,m,1),new Date(y,m+1,0)],[new Date(y,0,1),new Date(y,11,31)],[dateAt(d,-1),dateAt(d,-1)],custom][i]
+}
+function inPeriod(){
+ const [a,b]=bounds(period)
+ if(!a)return ()=>true
+ const end=+dateAt(b,1)
+ return time=>time>=+a&&time<end
+}
+function periodButton(){
+ return financeBar(adminMonth(),financeWeek,period===7?'':periods[period]||formatRange(custom))
+}
+function preset(i){
+ choice=i;draft=bounds(i).slice()
+ const d=draft[0]||new Date()
+ cursor=new Date(d.getFullYear(),d.getMonth(),1)
+ calendar()
+}
+function calendar(){
+ const y=cursor.getFullYear(),m=cursor.getMonth(),now=new Date(),[a,b]=draft
+ const options=(start,count,sel,format)=>Array.from({length:count},(_,i)=>'<option value="'+(start+i)+'" '+(sel===start+i?'selected':'')+'>'+format(start+i)+'</option>').join('')
+ const months=options(0,12,m,n=>new Date(y,n,1).toLocaleString('en-US',{month:'short'}))
+ const years=options(y-50,101,y,String)
+ let grid=['Mo','Tu','We','Th','Fr','Sa','Su'].map(d=>'<small>'+d+'</small>').join('')+'<i></i>'.repeat((cursor.getDay()+6)%7)
+ for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+  const d=new Date(y,m,n),edge=+a===+d||+b===+d
+  const cls=(edge?'edge':a<d&&d<b?'between':'')+(+d===+dateAt(now)?' today':'')
+  grid+='<button type="button" aria-label="'+dayLabel(d)+'" aria-pressed="'+(edge||a<d&&d<b)+'" class="'+cls+'" data-act="day:'+n+'">'+n+'</button>'
+ }
+ show('ကာလရွေးပါ','<div class="shortcuts">'+periods.map((p,i)=>btn('preset:'+i,p,i===choice?'primary':'soft')).join('')+'</div>'+
+ '<div class="row monthBar"><button data-act="month:-1" aria-label="ယခင်လ">‹</button><select id="calMonth" aria-label="လ">'+months+'</select><select id="calYear" aria-label="နှစ်">'+years+'</select><button data-act="month:1" aria-label="နောက်လ">›</button></div>'+
+ '<div class="days">'+grid+'</div><div class="selection" aria-live="polite">'+formatRange(draft)+'</div>'+
+ '<div class="actions">'+btn('close','ပယ်ဖျက်မည်')+btn('applyDates','ကြည့်မည်','primary')+'</div>')
+}
+function message(x){clearTimeout(timer);$('#message').textContent=x;$('#message').hidden=false;timer=setTimeout(()=>$('#message').hidden=true,3000)}
+function alertBanner(){
+ const n=data.alerts.filter(a=>a.status==='open').length
+ $('#sosBanner').innerHTML=data.alerts.length?btn('sosList','SOS · '+(n?n+' ခု လက်ခံရန်':data.alerts.length+' ခု ဆောင်ရွက်ဆဲ')+'　›',n?'urgent':'waiting'):''
+}
+let checking=false
+async function checkAlerts(){
+ if(!data||document.hidden||checking||busy)return
+ const tag=data.tag
+ checking=true
+ try{
+  const response=await fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'alerts',tag})})
+  const result=await response.json()
+  if(data?.tag!==tag||busy)return
+  if(response.status===401)return login()
+  if(!response.ok)throw Error()
+  if(String(result.permissions)!==String(data.permissions))return request('view')
+  if(result.alerts.some(a=>!data.alerts.some(b=>b.id===a.id)))navigator.vibrate?.([250,100,250])
+  data.alerts=result.alerts;alertBanner()
+ }catch{if(data?.tag===tag)$('#sosBanner').innerHTML=btn('refresh','SOS · ချိတ်ဆက်မှု ပြန်စစ်ရန်','waiting')}
+ finally{checking=false}
+}
+setInterval(checkAlerts,5000)
+function login(){
+ pending=null;panel.innerHTML=''
+ clearTimeout(expiryTimer);data=null;$('#sosBanner').innerHTML='';overlay.hidden=true;nav.innerHTML='';$('#mode').innerHTML=''
+ main.innerHTML='<div class="login"><div class="hero"><small>SHWE &nbsp; / &nbsp; ADMIN</small><h1>စီမံခန့်ခွဲမှု</h1><p>Admin သို့မဟုတ် Editor အကောင့်ဖြင့် ဝင်ပါ။</p></div></div>'+btn('shweLogin','SHWE အကောင့်ဖြင့် ဝင်မည်','primary full')+btn('demo','နမူနာ Dashboard စမ်းမည်','soft full')
+}
+async function request(action,extra={}){
+ if(busy)return
+ busy=true
+ try{
+  const res=await fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,tag:data?.tag,...extra})})
+  const result=await res.json()
+  if(action==='logout'&&res.ok&&!data?.demo){login();location.replace('/');return}
+  if(res.status===401||action==='logout'){login();return}
+  if(!res.ok){message(({conflict:'ဤဖုန်းနံပါတ်တွင် အခြား Password အကောင့်ရှိပါသည်။',phone:'ဖုန်းနံပါတ် မကိုက်ညီပါ။',denied:'လုပ်ဆောင်ခွင့် မရှိပါ။',google:'Google အကောင့်ဖြစ်ပါသည်။',changed:'စာရင်းပြောင်းသွားပါပြီ။ ပြန်လည်ရယူပါ။',busy:'လက်ရှိခရီး ပြီးမှ ဆောင်ရွက်ပါ။',duplicate:'ယာဉ်နံပါတ် အသုံးပြုထားပြီးပါပြီ။',reason:'အကြောင်းရင်း ထည့်ပါ။'})[result.error]||'အချက်အလက် ပြန်စစ်ပါ။');return}
+  if(action==='teamFind'){
+   if(!$('#found')||overlay.hidden||$('#findPhone').value!==extra.phone)return
+   data.accounts=result.accounts;roleList()
+   const ids=new Set(result.matches)
+   const matches=data.accounts.map((t,i)=>({...t,i})).filter(t=>ids.has(t.id))
+   $('#found').innerHTML=matches.map(t=>{
+    const desc=esc(t.name)+'<small>•••• '+esc(t.suffix)+' · '+(t.google?'Google':'Phone')+' · '+(t.owner?'Owner':'User')+'</small>'
+    return t.access==='Member'&&!t.self?btn('chooseMember:'+t.i,'<span>'+desc+'</span>'+tag('+ Add'),'line'):line('<span>'+desc+'</span>',tag(t.access))
+   }).join('')||'<div class="empty">အကောင့် မတွေ့ပါ။</div>'
+   return
+  }
+  if(!data){if(result.demo)expiryTimer=setTimeout(login,1800000);tab=filter=0;period=7;financeMonth=null;financeWeek=-1;query='';limit=20;logOpen=false}
+  if(tab===4&&!result.permissions.some(k=>k==='team'||k==='reset')){tab=filter=0;query=''}
+  if(action==='teamRole'||action==='teamPermissions'){query='';limit=20}
+  const resetCode=result.resetCode
+  delete result.resetCode
+  result.rides.sort((a,b)=>b.date-a.date);data=result;overlay.hidden=true;draw();alertBanner()
+  if(resetCode){
+   show(data.demo?'DEMO · Reset Code':'Reset Code','<div id="tempCode">'+esc(resetCode)+'</div><small>'+(data.demo?'နမူနာကုဒ်သာ ဖြစ်ပါသည်။':'၁၅ မိနစ်အတွင်း Forgot Password → Recovery Code မှာ တစ်ကြိမ်သာ သုံးနိုင်ပါသည်။')+'</small>'+btn('close','ပိတ်မည်','primary full'))
+   return
+  }
+  if(verbs[action])message(data.demo?'နမူနာစာရင်း ပြင်ပြီးပါပြီ။':'သိမ်းပြီးပါပြီ။')
+ }catch{if(!data||action==='logout')login();message('Server ချိတ်ဆက်မှု ပြန်စစ်ပါ။')}finally{busy=false}
+}
+function rides(){
+ const include=inPeriod()
+ return data.rides.filter(t=>include(t.date))
+}
+const person=(id,role)=>data.people.find(p=>p.id===id&&p.role===role),name=(id,role)=>esc(person(id,role)?.name||'—')
+function totals(list){
+ const done=list.filter(t=>t.phase===6),cost=done.reduce((n,t)=>n+t.cost,0),fee=done.reduce((n,t)=>n+t.fee,0)
+ return {count:done.length,cost,fee}
+}
+function hero(list){
+ const {count,cost,fee}=totals(list)
+ return '<div class="hero"><small>စုစုပေါင်း Commission</small><strong>'+money(fee)+'</strong><div class="row"><span><small>ပြီးဆုံးခရီး</small>'+count+' ခေါက်</span><span><small>ခရီးစရိတ်စုစုပေါင်း</small>'+money(cost)+'</span></div></div>'
+}
+function draw(){
+ const offset=main.scrollTop
+ $('#mode').innerHTML='<div class="row">'+tag(data.demo?'DEMO':'LIVE',data.demo?'warn':'ok')+btn('logout',data.demo?'ထွက်':'ပင်မသို့','soft')+'</div>'
+ nav.innerHTML=(can('team')||can('reset')?tabs:tabs.slice(0,4)).map((x,i)=>btn('tab:'+i,icon(i)+x,i===tab?'on':'')).join('')
+ let html='<div class="row"><h1>'+['စီမံခန့်ခွဲမှု','Owner','User','ခရီးစဉ်များ','Role'][tab]+'</h1><button class="icon" aria-label="ပြန်လည်ရယူရန်" data-act="refresh">'+icon(5)+'</button></div>'
+ const list=rides(),owners=data.people.filter(p=>p.role==='owner')
+
+ if(!tab){
+  html+=periodButton()+hero(list)
+  html+='<section class="card list">'+vehicle.map((v,i)=>{
+   const label='<span>'+v+' · '+data.rates[i]+'%<small>Commission</small></span><b class="money">'+money(totals(list.filter(t=>t.v===i)).fee)+(data.access==='Admin'?' ›':'')+'</b>'
+   return can('rates')?btn('rate:'+i,label,'line'):'<div class="line">'+label+'</div>'
+  }).join('')+line('Owner အသားတင်ရငွေ',money(totals(list).cost-totals(list).fee))+'</section>'+btn('ledger','ခရီးအလိုက် ကြည့်မည်','soft full')
+  html+='<div class="grid">'+[['Owner',owners.length,1],['User',data.people.length-owners.length,2],['အတည်ပြုရန်',owners.filter(p=>!p.ready).length,1,1],['လက်ရှိခရီး',data.rides.filter(t=>t.phase<6).length,3,1]].map(([title,n,i,f])=>btn('tab:'+i+':'+(f||0),'<div class="money">'+icon(i)+'</div><b>'+n+'</b><small>'+title+' ›</small>','card')).join('')+'</div>'
+  html+='<h2>စီမံမှုမှတ်တမ်း</h2>'+logs()
+ }else if(tab===4){
+  html+='<div id="roleTabs">'+[['All',3],['Admin Team',0],['User',1],['Owner',2]].map(([v,i])=>btn('group:'+i,v,filter===i?'active':'')).join('')+'</div>'+((filter===0||filter===3)&&can('team')?btn('addMember','＋ Add Member','primary full'):'')+'<input id="roleSearch" type="search" placeholder="အမည်၊ ဖုန်းနောက် ၄ လုံး" value="'+esc(query)+'"><div id="roleList"></div>'
+ }else{
+  const filters=[[],['အားလုံး','အတည်ပြုရန်','အတည်ပြုပြီး','Online'],['အားလုံး','ခေါ်ခွင့်ရှိ','ခေတ္တရပ်'],['အားလုံး','လက်ရှိခရီး','ပြီးဆုံး','ပယ်ဖျက်','ယာဉ်မရ']]
+  html+='<div id="filters"><input type="search" id="search" placeholder="'+(tab===3?'ခရီးစဉ် ID၊ အမည်၊ နေရာ':'အမည်၊ ဖုန်းနောက် ၄ လုံး'+(tab===1?'၊ ယာဉ်နံပါတ်':''))+'" value="'+esc(query)+'">'+opt('filter',filters[tab],filter)+(tab===3&&filter!==1?periodButton():'')+'</div><div id="results"></div>'
+ }
+ main.innerHTML=html;if(tab===4)roleList();if($('#results'))results();main.scrollTop=offset
+}
+const can=key=>data.permissions.includes(key)
+const permLabels={drivers:'Owner အတည်ပြု / ရပ်ဆိုင်း',riders:'User ရပ်ဆိုင်း / ပြန်ဖွင့်',trips:'ခရီးစဉ် ပယ်ဖျက်',sos:'SOS ကြည့်ရှု / ကူညီ',rates:'Commission နှုန်းပြင်',team:'Admin Team နှင့် Role စီမံ',reset:'Password Reset'}
+function permissionForm(role,selected,heading=true){
+ if(!role||role==='Member')return ''
+ const rights=data.defaults[role].filter(can)
+ return (heading?'<small>Permissions · '+role+'</small>':'')+rights.map(k=>'<label class="permRow">'+permLabels[k]+'<input type="checkbox" role="switch" name="permission" value="'+k+'" '+(selected.includes(k)?'checked':'')+'></label>').join('')
+}
+function roleList(){
+ const accounts=data.accounts.map((t,i)=>({...t,i})).filter(t=>{
+  const group=filter===3?true:filter===0?t.access!=='Member':filter===1?t.rider||(!t.owner&&!t.rider):t.owner
+  return group&&(t.name+' '+t.suffix+' '+t.access).toLowerCase().includes(query.trim().toLowerCase())
+ })
+ $('#roleList').innerHTML='<div class="card list">'+(accounts.slice(0,limit).map(t=>btn('manage:'+t.i,
+  '<span><b>'+esc(t.name)+'</b><small>•••• '+esc(t.suffix)+(t.google?' · Google':'')+'</small></span>'+tag(t.access==='Member'?(filter===2||filter===3&&t.owner?'Owner':'User'):t.access,t.access==='Admin'?'ok':'')+' ›','line')).join('')||'<div class="empty">စာရင်းမရှိပါ။</div>')+'</div>'+(accounts.length>limit?btn('teamMore','ထပ်ကြည့်မည်','soft full'):'')
+}
+function manage(i){
+ const t=data.accounts[i]
+ const info=line('•••• '+esc(t.suffix),tag(t.access))
+ const protectedTeam=t.locked||t.self||!t.permissions.every(can)
+ let body=info
+ if(can('reset')&&t.permissions.every(can)&&(!t.locked||t.self)){
+  body+=btn('accountReset:'+i,'Password Reset','primary full')
+ }
+ if(can('team')&&!protectedTeam){
+  body+=btn('accountRole:'+i,'Account Role','soft full')
+  if(t.access!=='Member')body+=btn('permissions:'+i,'Permissions · '+t.permissions.length,'soft full')
+ }else if(t.self&&can('team')){
+  body+=btn('allAccounts','Account Roles · အကောင့်အားလုံး','soft full')
+ }
+ const groups=[['user','User','riders'],['owner','Owner','drivers']]
+ for(const [role,label,permission] of groups){
+  const index=data.people.findIndex(p=>p.id===t.id&&p.role===role)
+  if(index<0||!can(permission))continue
+  const person=data.people[index]
+  const status=role==='user'?(person.paused?'ခေတ္တရပ်ထားသည်':'ခရီးခေါ်နိုင်သည်'):(person.ready?'အတည်ပြုပြီး':'အတည်ပြုရန်')
+  body+=btn('person:'+index,'<span>'+label+'<small>'+status+'</small></span><b>စီမံရန် ›</b>','line')
+ }
+ if(protectedTeam){
+  body+='<details><summary>'+(t.locked?'မူလ Admin':t.self?'လက်ရှိအကောင့်':'ကြည့်ရှုရန်သာ')+' · Permissions</summary>'+t.permissions.map(k=>'<small>'+permLabels[k]+'</small>').join('')+'</details>'
+ }
+ show(t.name,body)
+}
+function accountForm(i,reset,permissions=false,phone=''){
+ const t=data.accounts[i]
+ pending={action:reset?'teamReset':permissions?'teamPermissions':'teamRole',id:t.id,old:t.access,previous:t.permissions}
+ const options=['Member','Editor','Admin'].filter(r=>r!==t.access).map(r=>'<option value="'+r+'">'+(r==='Member'?'Member · Team မှ ဖယ်မည်':r)+'</option>').join('')
+ show(t.name+' · '+t.suffix,'<form id="accountForm"><b>'+t.access+' · '+(reset?'Password Reset':permissions?'Permissions':'Account Role')+'</b>'+
+ (reset&&t.google?'<small>SHWE Password အတွက်သာ ဖြစ်သည်။ Google Password မပြောင်းပါ။</small>':'')+
+ (reset||permissions?'':'<select id="newRole" required aria-label="Account Role"><option value="">Role ရွေးပါ</option>'+options+'</select>')+
+ '<div id="permissions">'+(permissions?permissionForm(t.access,t.permissions,false):'')+'</div>'+
+ '<label>ဖုန်းနံပါတ်<input id="accountPhone" value="'+esc(phone)+'" type="tel" autocomplete="off" required maxlength="20" placeholder="09…"></label>'+
+ '<input id="teamReason" required minlength="2" maxlength="140" placeholder="အကြောင်းရင်း">'+
+ '<div class="actions">'+btn('close','ပယ်ဖျက်မည်')+'<button class="primary">'+(reset?'ကုဒ်ထုတ်မည်':'သိမ်းမည်')+'</button></div></form>')
+}
+function logs(){
+ const include=inPeriod(),entries=data.log.filter(e=>include(e.at))
+ return '<section class="card list">'+(entries.slice(0,logOpen?60:4).map(e=>'<div class="line"><span><b>'+esc(e.target)+'</b> · '+verbs[e.action].replace(/မည်$/,'ပြီး')+'<small>'+esc(e.detail)+'</small><small>'+stamp(e.at)+'</small></span></div>').join('')||'<div class="empty">မှတ်တမ်း မရှိသေးပါ။</div>')+'</section>'+(entries.length>4?btn('logs',logOpen?'အကျဉ်းချုပ်':'ထပ်ကြည့်မည်','soft full'):'')
+}
+function badge(p){return p.role==='owner'?p.ready?tag(p.online?'Online':'အတည်ပြုပြီး','ok'):tag('အတည်ပြုရန်','warn'):p.paused?tag('ခေတ္တရပ်','danger'):tag('ခေါ်ခွင့်ရှိ','ok')}
+const phase=t=>tag(statuses[t.phase],t.phase<6?'':t.phase===6?'ok':'warn')
+function results(){
+ const list=tab===3?(filter===1?data.rides:rides()):data.people.filter(p=>p.role===(tab===1?'owner':'user'))
+ const filtered=list.filter(p=>{
+  const match=tab===1?[true,!p.ready,p.ready,p.online]:tab===2?[true,!p.paused,p.paused]:[true,p.phase<6,p.phase===6,p.phase===7,p.phase===8]
+  const text=tab===3?[p.id,person(p.user,'user')?.name,person(p.owner,'owner')?.name,p.a,p.b]:[p.name,p.phone,p.plate]
+  return match[filter]&&text.join(' ').toLowerCase().includes(query.trim().toLowerCase())
+ })
+ $('#results').innerHTML='<small>'+filtered.length+' ခု</small><div class="card list">'+(filtered.slice(0,limit).map(p=>tab===3?
+ btn('ride:'+data.rides.indexOf(p),'<span>'+name(p.user,'user')+'<small>'+esc(p.id)+' · '+money(p.cost)+'</small><small>'+stamp(p.date)+'</small></span>'+phase(p),'line'):
+ btn('person:'+data.people.indexOf(p),'<span class="avatar">'+icon(tab)+'</span><span>'+esc(p.name)+'<small>'+esc(tab===1?p.plate:p.phone)+'</small></span>'+badge(p),'line')).join('')||'<div class="empty">စာရင်းမရှိပါ။</div>')+'</div>'+(filtered.length>limit?btn('more','ထပ်ကြည့်မည်','soft full'):'')
+}
+function show(title,content){
+ $('#message').hidden=true
+ panel.innerHTML='<div class="row"><h2>'+esc(title)+'</h2><button aria-label="ပိတ်မည်" data-act="close" class="icon soft">'+icon(6)+'</button></div>'+content
+ overlay.hidden=false;panel.scrollTop=0
+}
+function details(p){
+ const owner=p.role==='owner',list=data.rides.filter(t=>(owner?t.owner:t.user)===p.id),s=totals(list)
+ const action=owner?p.ready?'revoke':'approve':p.paused?'resume':'pause'
+ pending={action,id:p.id,plate:p.plate,v:p.v}
+ show((owner?'Owner':'User')+' · '+p.name,line(esc(p.phone),badge(p))+(owner?line(vehicle[p.v],esc(p.plate))+line('ယာဉ်',esc([p.brand,p.color].join(' ')))+line('မြို့နယ်',esc(p.town))+line('လိုင်စင်သက်တမ်း',esc(p.expiry||'—')):'')+line('ပြီးဆုံးခရီး',s.count)+line('ခရီးစရိတ်',money(s.cost))+(owner?line('Commission',money(s.fee))+line('အသားတင်ရငွေ',money(s.cost-s.fee)):'')+(can(owner?'drivers':'riders')?btn('confirm',verbs[action],(action==='revoke'||action==='pause'?'danger':'primary')+' full'):''))
+}
+function ride(t){
+ pending={action:'cancel',id:t.id,phase:t.phase}
+ show(t.id,line(stamp(t.date),phase(t))+line('User',name(t.user,'user'))+line(vehicle[t.v],name(t.owner,'owner'))+line('လာကြိုရန်',esc(t.a||'—'))+line('သွားရန်',esc(t.b||'—'))+line('အကွာအဝေး',(t.m/1000).toFixed(2)+' km')+line('ခရီးစရိတ်',money(t.cost))+line('Commission ('+t.rate+'%)',money(t.fee))+(t.phase===6?line('အသားတင်',money(t.cost-t.fee)):'')+(t.reason?'<p>'+esc(t.reason)+'</p>':'')+(can('trips')&&t.phase>=1&&t.phase<=4?btn('confirm',verbs.cancel,'danger full'):''))
+}
+function confirmAction(){
+ const a=pending.action,rate=a==='rate'
+ const title=rate?vehicle[pending.id]+' · '+pending.old+'%':a==='cancel'?pending.id:data.people.find(p=>p.id===pending.id&&p.role===(['approve','revoke'].includes(a)?'owner':'user')).name+' · '+(pending.plate||pending.id.slice(-6))
+ show(title,'<form id="change"><b>'+verbs[a]+'</b>'+(rate?'<label> (%)<input id="rate" type="number" required step="1" min="0" max="100" value="'+pending.old+'"></label><small>Booking အသစ်များအတွက်သာ ဖြစ်သည်။</small>':'')+'<input required minlength="2" maxlength="140" id="reason" placeholder="အကြောင်းရင်း ထည့်ပါ"><div class="actions">'+btn('close','မလုပ်တော့ပါ')+'<button class="primary">အတည်ပြုမည်</button></div></form>')
+}
+document.addEventListener('click',e=>{
+ if(busy)return
+ if(e.target===overlay)overlay.hidden=true
+ const b=e.target.closest('[data-act]')
+ if(!b)return
+ const [a,n,f]=b.dataset.act.split(':'),i=Number(n)
+ if(a==='shweLogin'){location.assign('/#user-login');return}
+ if(a==='demo'||a==='logout')return request(a)
+ if(a==='finOpen'||a==='finYear')return finPicker(adminMonth(),i)
+ if(a==='finPick')return selectFinance(n==='now'?null:i)
+ if(a==='finDates')return preset(period)
+ if(a==='preset')return preset(i)
+ if(a==='month'){cursor.setMonth(cursor.getMonth()+i);return calendar()}
+ if(a==='day'){
+  const d=dateAt(cursor,i-1)
+  draft=draft.length===1?[draft[0],d].sort((a,b)=>a-b):[d]
+  choice=6;return calendar()
+ }
+ if(a==='applyDates'){
+  period=choice
+  if(choice!==7){financeMonth=draft[0]?finKey(draft[0]):null;financeWeek=-1}
+  if(choice===6)custom=[draft[0],draft[1]||draft[0]]
+  overlay.hidden=true;limit=20;logOpen=false;draw();return
+ }
+ if(a==='allAccounts'){overlay.hidden=true;filter=3;query='';limit=20;draw();main.scrollTop=0;$('#roleSearch').focus();return}
+ if(a==='group'){
+  overlay.hidden=true;filter=i;query='';limit=20;draw();main.scrollTop=0;return
+ }
+ if(a==='teamMore'){limit+=20;return roleList()}
+ if(a==='addMember')return show('Add Member','<form id="findForm" class="row"><input id="findPhone" aria-label="ဖုန်းနံပါတ်" type="tel" autocomplete="off" maxlength="20" required placeholder="09…"><button class="primary">ရှာမည်</button></form><div id="found"></div>')
+ if(a==='chooseMember')return accountForm(i,false,false,$('#findPhone').value)
+ if(a==='permissions')return accountForm(i,false,true)
+ if(a==='manage')return manage(i)
+ if(a==='accountRole'||a==='accountReset')return accountForm(i,a==='accountReset')
+ if(a==='refresh')return request('view')
+ if(a==='close')overlay.hidden=true
+ if(a==='logs'){logOpen=!logOpen;draw()}
+ if(a==='tab'||a==='ledger'){
+  tab=a==='ledger'?3:i;filter=a==='ledger'?2:tab===4?3:Number(f||0);query='';limit=20
+
+  draw();main.scrollTop=0
+ }
+ if(a==='more'){limit+=20;results()}
+ if(a==='person')details(data.people[i])
+ if(a==='ride')ride(data.rides[i])
+ if(a==='rate'){pending={action:a,id:i,old:data.rates[i]};confirmAction()}
+ if(a==='sosList'){
+  show('SOS · အကူအညီတောင်းချက်များ',data.alerts.map(a=>btn('sosDetail:'+a.id,'<span>'+esc(a.name)+' · '+(a.role==='owner'?'Owner':'User')+'<small>'+stamp(a.created)+'</small></span>'+tag(a.status==='open'?'အသစ်':'လက်ခံပြီး',a.status==='open'?'danger':'ok'),'line')).join('')||'တောင်းချက် မရှိပါ။')
+ }
+ if(a==='sosDetail'){
+  const item=data.alerts.find(x=>x.id===n)
+  if(!item)return message('တောင်းချက် ပိတ်ပြီးပါပြီ။')
+  const point=item.point
+  const locationText=point?(19.843-point.y/111200).toFixed(5)+', '+(96.053+point.x/104800).toFixed(5):'—'
+  pending={action:item.status==='open'?'ack':'resolve',id:item.id}
+  show('SOS · '+item.name,line('ခရီးစဉ်',esc(item.ride||'—'))+line('တောင်းချိန်',stamp(item.created))+line('တောင်းချိန် GPS',locationText)+
+   (!data.demo&&/^09\d{7,9}$/.test(item.phone)?'<a href="tel:'+item.phone+'">'+item.phone+' · ဖုန်းခေါ်မည်</a>':'')+
+   '<form id="change"><input id="reason" placeholder="ဆောင်ရွက်ချက်" minlength="2" required maxlength="140"><button class="primary full">'+verbs[pending.action]+'</button></form>')
+ }
+ if(a==='confirm')confirmAction()
+})
+document.addEventListener('submit',e=>{
+ e.preventDefault()
+ if(e.target.id==='findForm')return request('teamFind',{phone:$('#findPhone').value})
+ if(e.target.id==='accountForm')return request(pending.action,{...pending,permissions:[...e.target.querySelectorAll('[name="permission"]:checked')].map(x=>x.value),phone:$('#accountPhone').value,role:$('#newRole')?.value,reason:$('#teamReason').value})
+ if(e.target.id==='change')request(pending.action,{...pending,reason:$('#reason').value,rate:Number($('#rate')?.value)})
+})
+document.addEventListener('input',e=>{if(e.target.id==='findPhone')$('#found').replaceChildren();if(e.target.id==='roleSearch'){query=e.target.value;limit=20;roleList()}if(e.target.id==='search'){query=e.target.value;limit=20;results()}})
+document.addEventListener('change',e=>{
+ if(e.target.id==='newRole')$('#permissions').innerHTML=permissionForm(e.target.value,data.defaults[e.target.value])
+ if(e.target.id==='calMonth'){cursor.setMonth(Number(e.target.value));calendar()}
+ if(e.target.id==='calYear'){cursor.setFullYear(Number(e.target.value));calendar()}
+ if(e.target.id==='finWeek'){
+  const w=Number(e.target.value)
+  return selectFinance(w<0?financeMonth:adminMonth(),w)
+ }
+ if(e.target.id==='filter'){filter=Number(e.target.value);limit=20;draw()}
+})
+document.addEventListener('keydown',e=>{if(e.key==='Escape')overlay.hidden=true})
+new MutationObserver(()=>{if(overlay.hidden)panel.replaceChildren()}).observe(overlay,{attributes:true,attributeFilter:['hidden']})
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!data&&!busy)request('view')})
+setInterval(()=>{if(data&&!document.hidden&&overlay.hidden&&!document.activeElement.matches('input,select'))request('view')},30000)
+request('view')
+</script></html>

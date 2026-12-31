@@ -1,0 +1,13 @@
+node_modules/
+.env*
+*.sqlite*
+*.db
+*.key
+*.pem
+*.log
+*.pbf
+*.jar
+*.zip
+sms-config.json
+work/*.png
+outputs/SHWE-Android.html
