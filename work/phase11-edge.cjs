@@ -1,0 +1,56 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+const browser=await chromium.launch({channel:'msedge',headless:true})
+try{
+const p=await browser.newPage({viewport:{width:378,height:840},timezoneId:'America/New_York'})
+p.setDefaultTimeout(3500)
+p.on('pageerror',e=>console.error(e.message))
+await p.goto('http://localhost:43127/',{waitUntil:'domcontentloaded'})
+await p.waitForTimeout(2600)
+const db=new (require('node:sqlite').DatabaseSync)(':memory:')
+require('../outputs/SHWE-Local/profile.mjs').profiles(db)
+const dispatch=require('../outputs/SHWE-Local/dispatch.mjs').createDispatch(db,id=>id==='pn'?'09000012345':'09000054321')
+const user={v:0,name:'Test',plate:'TEST01',brand:'Honda',color:'blue',loc:{x:11500,y:338800}}
+db.prepare('INSERT INTO profiles VALUES(?,?,?)').run('pn','user',JSON.stringify(user))
+await p.exposeFunction('testRide',async b=>{
+ if(b.action==='profile')return {profile:user}
+ let res;await dispatch((status,value)=>{assert.equal(status,200,JSON.stringify(value).slice(0,80));res=value},{id:'pn'},b)
+ return res
+})
+await p.context().grantPermissions(['geolocation'])
+await p.context().setGeolocation({latitude:16.7746,longitude:96.1588,accuracy:8})
+await p.evaluate(async()=>{
+ api=(path,b)=>testRide(path==='profile'?{action:'profile'}:b)
+ loginPhone='09000012345';authMember={id:'pn'}
+ await prLogin('user','memberpn','Test',loginPhone)
+})
+const act=a=>p.locator('[data-do="'+a+'"]').first().click()
+db.prepare('INSERT INTO profiles VALUES(?,?,?)').run('pn','owner',JSON.stringify(user))
+db.prepare('INSERT INTO approved VALUES(?,?,?)').run('pn','TEST01',0)
+db.prepare('INSERT INTO profiles VALUES(?,?,?)').run('other','user',JSON.stringify(user))
+let code
+await dispatch((status,value)=>{code=value.code},{id:'other'},{uid:'other',role:'user',action:'referral',op:'list'})
+await p.waitForSelector('.inviteHome')
+const size=await p.locator('.rideChoice').evaluate(e=>[e.clientWidth,e.scrollWidth,e.clientHeight,e.scrollHeight])
+console.log(size)
+await act('inviteList')
+const userCode=await p.innerText('#inviteOutput')
+assert.match(userCode,/^SH[A-Z2-9]{8}$/)
+await p.locator('#modal').screenshot({path:'work/p11-ui.png'})
+await act('inviteEnter')
+await p.fill('#inviteInput',code.toLowerCase())
+await act('inviteJoin')
+await p.waitForSelector('#inviteOutput')
+assert.equal(await p.locator('[data-do="inviteEnter"]').count(),0)
+assert.equal(db.prepare('SELECT sponsor FROM invitations WHERE guest=?').get('pn').sponsor,'other')
+await act('close')
+await p.evaluate(()=>prLogin('owner','memberpn','Test',loginPhone))
+await act('inviteList')
+const ownerCode=await p.innerText('#inviteOutput')
+assert.notEqual(ownerCode,userCode)
+assert.equal(await p.locator('[data-do="inviteEnter"]').count(),0)
+console.log('PASS Edge User and Owner invite panels and one-time link')
+dispatch.stop();db.close()
+}finally{await browser.close()}
+})()

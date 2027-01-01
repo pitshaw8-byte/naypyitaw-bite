@@ -1,4 +1,6 @@
+import {pushService} from './push/service.mjs'
 import {adminService} from './admin.mjs'
+import {supportCenter} from './support.mjs'
 import {profiles} from './profile.mjs'
 import {createDispatch} from './dispatch.mjs'
 import {startRouting,preview,RoutingError,online} from './routing.mjs'
@@ -19,10 +21,12 @@ const db=new DatabaseSync(join(dir,'profiles.sqlite'))
 db.exec('CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY,sub TEXT UNIQUE,phone TEXT NOT NULL,name TEXT NOT NULL,salt TEXT,hash BLOB); CREATE UNIQUE INDEX IF NOT EXISTS phone_login ON users(phone) WHERE sub IS NULL')
 const handleProfile=profiles(db)
 const riderPhone=db.prepare('SELECT phone FROM users WHERE id=?')
-const dispatch=createDispatch(db,id=>riderPhone.get(id)?.phone)
-const admin=adminService(db,dispatch)
-const sessions=new Map(),rand=()=>randomBytes(24).toString('hex'),derive=promisify(scrypt)
 const origin=process.env.SHWE_ORIGIN||'http://localhost:43127'
+const push=pushService(db,dir,origin)
+const dispatch=createDispatch(db,id=>riderPhone.get(id)?.phone,push)
+const support=supportCenter(db,dispatch.inbox,push)
+const admin=adminService(db,dispatch,support)
+const sessions=new Map(),rand=()=>randomBytes(24).toString('hex'),derive=promisify(scrypt)
 const site=new URL(origin)
 function localMapsKey(){
  try{return readFileSync(join(process.env.LOCALAPPDATA,'SHWE','maps-browser.key'),'utf8').replace(/^\uFEFF/,'').trim()}
@@ -38,6 +42,14 @@ const user=row=>({id:row.id,name:row.name,phone:row.phone,google:!!row.sub})
 db.exec('CREATE TABLE IF NOT EXISTS devices (digest TEXT PRIMARY KEY,uid TEXT NOT NULL,expires INTEGER NOT NULL); CREATE TABLE IF NOT EXISTS recovery (uid TEXT PRIMARY KEY,digest TEXT NOT NULL)')
 db.exec('CREATE UNIQUE INDEX IF NOT EXISTS shwe_password_phone ON users(phone) WHERE hash IS NOT NULL')
 if(!db.prepare('PRAGMA table_info(devices)').all().some(c=>c.name==='passwordLogin'))db.exec('ALTER TABLE devices ADD COLUMN passwordLogin INTEGER NOT NULL DEFAULT 0')
+// A browser session cookie may survive a server restart. Only Remember Me
+// gives the browser a persistent cookie. Legacy rows keep their fixed expiry.
+const hour=3600000,idle=8*hour,lifetime=30*24*hour
+if(!db.prepare('PRAGMA table_info(devices)').all().some(c=>c.name==='hardEnd'))db.exec('ALTER TABLE devices ADD COLUMN hardEnd INTEGER')
+const lookup=db.prepare('SELECT d.uid,d.expires,d.passwordLogin,d.hardEnd FROM devices d JOIN users u ON u.id=d.uid WHERE d.digest=? AND d.expires>?')
+const renew=db.prepare('UPDATE devices SET expires=? WHERE digest=? AND uid=? AND expires>?')
+const extendPush=db.prepare('UPDATE push_clients SET expires=? WHERE session=? AND uid=? AND expires>?')
+db.exec('DELETE FROM push_clients WHERE session NOT IN (SELECT digest FROM devices WHERE devices.uid=push_clients.uid)')
 const digest=value=>createHash('sha256').update(value).digest('hex')
 function newCode(id){
  db.prepare('DELETE FROM admin_resets WHERE uid=?').run(id)
@@ -48,6 +60,7 @@ function newCode(id){
 function revoke(sid){
  const uid=sessions.get(sid)?.id
  if(uid)dispatch.safety.remove(uid)
+ if(sid)push.revoke(digest(sid))
  sessions.delete(sid)
  if(sid)db.prepare('DELETE FROM devices WHERE digest=?').run(digest(sid))
 }
@@ -85,6 +98,14 @@ const server=http.createServer(async(req,res)=>{
    return res.end(readFileSync(new URL('./admin.html',import.meta.url)))
   }
  }
+ if(req.method==='GET'&&req.url==='/support.js'){
+  res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8'})
+  return res.end(readFileSync(new URL('./support.js',import.meta.url)))
+ }
+ if(req.method==='GET'&&req.url==='/shwe-push.js'){
+  res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Service-Worker-Allowed':'/'})
+  return res.end(readFileSync(new URL('./push/worker.js',import.meta.url)))
+ }
  if(req.method==='GET'&&req.url==='/'){
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'})
   const page=readFileSync(new URL('../SHWE.html',import.meta.url),'utf8')
@@ -104,26 +125,37 @@ const server=http.createServer(async(req,res)=>{
   }
   const sid=req.headers.cookie?.match(/(?:^|; )shwe=([0-9a-f]{48})(?:;|$)/)?.[1]
   let state=sessions.get(sid)
-  if(state?.until<Date.now())state=null
+  const now=Date.now()
+  if(state?.until<=now)state=null
   if(!state&&sid){
-   const device=db.prepare('SELECT uid,expires,passwordLogin FROM devices WHERE digest=? AND expires>?').get(digest(sid),Date.now())
-   if(device){state={id:device.uid,passwordLogin:!!device.passwordLogin,until:device.expires,nonce:rand()};sessions.set(sid,state)}
+   const device=lookup.get(digest(sid),now)
+   if(device){state={id:device.uid,passwordLogin:!!device.passwordLogin,until:device.expires,hardEnd:device.hardEnd,nonce:rand()};sessions.set(sid,state)}
+  }
+  if(state?.id&&state.hardEnd>state.until&&state.until-now<=idle-60000&&
+     (req.url==='/auth/start'||(body.uid===state.id&&['/auth/profile','/auth/ride','/auth/support','/auth/push'].includes(req.url))||
+      (req.url==='/admin/api'&&['view','alerts'].includes(body.action)))){
+   const key=digest(sid),until=Math.min(now+idle,state.hardEnd)
+   if(renew.run(until,key,state.id,now).changes){
+    state.until=until
+    extendPush.run(until,key,state.id,now)
+   }else{sessions.delete(sid);state=null}
   }
   if(req.url==='/admin/api'){
-   const member=state?.id?{id:state.id,sid,until:state.until,subject:state.passwordLogin?null:db.prepare('SELECT sub FROM users WHERE id=?').get(state.id)?.sub}:null
+   const member=state?.id?{id:state.id,sid,until:state.until,hardEnd:state.hardEnd,subject:state.passwordLogin?null:db.prepare('SELECT sub FROM users WHERE id=?').get(state.id)?.sub}:null
    return admin(req,res,send,body,member)
   }
   const rotate=(obj,remember=false)=>{
    revoke(sid)
    const token=rand()
-   state={...obj,until:Date.now()+(remember?2592000000:28800000),nonce:rand()}
-   if(remember)db.prepare('INSERT INTO devices(digest,uid,expires,passwordLogin) VALUES(?,?,?,?)').run(digest(token),obj.id,state.until,Number(!!obj.passwordLogin))
+   const issued=Date.now()
+   state={...obj,until:issued+(remember?lifetime:idle),hardEnd:obj.id&&!remember?issued+lifetime:null,nonce:rand()}
+   if(obj.id)db.prepare('INSERT INTO devices(digest,uid,expires,passwordLogin,hardEnd) VALUES(?,?,?,?,?)').run(digest(token),obj.id,state.until,Number(!!obj.passwordLogin),state.hardEnd)
    sessions.set(token,state)
   res.setHeader('Set-Cookie','shwe='+token+'; HttpOnly; SameSite=Strict; Path=/'+(site.protocol==='https:'?'; Secure':'')+(remember?'; Max-Age=2592000':''))
   }
   const finish=row=>{
    const code=!row.sub&&!db.prepare('SELECT 1 FROM recovery WHERE uid=?').get(row.id)?newCode(row.id):undefined
-   rotate({id:row.id,passwordLogin:req.url==='/auth/login'},body.remember===true||state?.remember===true)
+   rotate({id:row.id,passwordLogin:!['/auth/google','/auth/complete'].includes(req.url)},body.remember===true||state?.remember===true)
    send(200,{user:user(row),code})
   }
   if(req.url==='/auth/logout'){revoke(sid);res.setHeader('Set-Cookie','shwe=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0');return send(200,{})}
@@ -134,6 +166,11 @@ const server=http.createServer(async(req,res)=>{
   if(req.url==='/auth/route')return send(200,await preview(body))
   if(!state)return send(401,{error:'expired'})
   if(req.url==='/auth/profile')return handleProfile(send,state,body)
+  if(req.url==='/auth/support'){
+   if(!state.id||body.uid!==state.id)return send(403,{error:'denied'})
+   return support(send,state.id,body)
+  }
+  if(req.url==='/auth/push'&&state.id)return await push.handle(send,state,digest(sid),body)
   if(req.url==='/auth/ride')return await dispatch(send,state,body)
   attempts=attempts.filter(t=>Date.now()-t<60000)
   if(attempts.length>=20)return send(429,{error:'slow'})
@@ -188,6 +225,7 @@ const server=http.createServer(async(req,res)=>{
     }
     if(!db.prepare('UPDATE users SET salt=?,hash=? WHERE id=? AND salt IS ?').run(salt,key,row.id,row.salt).changes){db.exec('ROLLBACK');return send(400,{error:'otpExpired'})}
     db.prepare('DELETE FROM devices WHERE uid=?').run(row.id)
+    push.reset(row.id)
     code=newCode(row.id)
     db.exec('COMMIT')
    }catch(e){db.exec('ROLLBACK');throw e}
@@ -212,7 +250,7 @@ const server=http.createServer(async(req,res)=>{
   finish(row)
  }catch(e){if(e instanceof RoutingError)return send(e.code==='routingOffline'?503:422,{error:e.code});send(400,{error:'invalid'})}
 })
-setInterval(()=>{db.prepare("DELETE FROM devices WHERE expires<=?").run(Date.now());for(const [id,s] of sessions)if(s.until<Date.now()){sessions.delete(id);if(s.id)dispatch.safety.remove(s.id)}},60000).unref()
+setInterval(()=>{push.clean();db.prepare("DELETE FROM devices WHERE expires<=?").run(Date.now());for(const [id,s] of sessions)if(s.until<Date.now()){sessions.delete(id);if(s.id)dispatch.safety.remove(s.id)}},60000).unref()
 server.listen(43127,'127.0.0.1')
 startRouting().catch(()=>console.warn('Routing setup unavailable'))
 

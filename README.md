@@ -1,6 +1,6 @@
 # SHWE · Myanmar ride demo
 
-[**Open web demo**](https://pitshaw8-byte.github.io/naypyitaw-bite/) · [Download v2.0.0 source](https://github.com/pitshaw8-byte/naypyitaw-bite/archive/refs/tags/v2.0.0.zip) · [Classic demo](https://pitshaw8-byte.github.io/naypyitaw-bite/classic.html)
+[**Open web demo**](https://pitshaw8-byte.github.io/naypyitaw-bite/) · [Download current source](https://github.com/pitshaw8-byte/naypyitaw-bite/archive/refs/heads/main.zip) · [Classic demo](https://pitshaw8-byte.github.io/naypyitaw-bite/classic.html)
 
 **SHWE** သည် ဆိုင်ကယ်နှင့် သုံးဘီး ခရီးစဉ်များအတွက် မြန်မာဘာသာဖြင့် စမ်းသပ်နိုင်သော ဝဘ်အက်ပ်ဖြစ်ပါတယ်။ မူလ Naypyitaw Bite demo မှ ဆက်လက်တည်ဆောက်ထားပါတယ်။
 
@@ -21,7 +21,18 @@
 <img src="docs/team-list.png" width="30%" alt="Admin team demo">
 </p>
 
-## What's in v2.0.0
+## Latest changes through Phase 16
+
+အကြိုက်ဆုံး Owner၊ ကြိုတင်ခရီး၊ Rewards၊ မိတ်ဆက်ဆုကြေး၊ Chat၊ အသိပေးချက်နဲ့ Support Center ကို [SHWE Local](#local-setup) မှာ စမ်းနိုင်ပါတယ်။
+
+- **Booking** gives a favourite Owner the first offer, then searches nearby by road. Schedule a pickup from 15 minutes to 30 days ahead. Keep the local server running for dispatch.
+- **Rewards and referrals** track ride points, discounts and Owner commission credits on qualifying Live bookings.
+- **Chat** is available to the assigned participants during an accepted trip. Messages stay in memory and disappear when the trip ends or the server restarts.
+- **Notifications** retain up to 200 notices per profile. Select Support Center separately in [Push settings](outputs/SHWE-Local/PUSH.md) to receive generic reply and status alerts.
+- **Support Center** accepts requests from Profile or trip history. Authorized Admins can reply, resolve and reopen requests.
+- **Login** survives server restarts with a valid browser cookie. Ordinary sessions renew during use with an eight-hour activity window and a 30-day maximum. Remember Me sets a persistent cookie for 30 days.
+
+## Core features
 
 - **User** — motorcycle or three-wheeler selection, GPS pickup, destination pins, favorites, trip history and a road-based quote before booking.
 - **Owner** — profiles, approval, incoming offers, optional phone calls during accepted trips, ride PIN and earnings CSV.
@@ -72,9 +83,11 @@ The test command runs the portrait sizing, GPS, earnings, team access and safety
 ~~~powershell
 node work/mm-test.mjs
 node work/mm-clients.cjs
+node work/session-edge.mjs
+node work/phase15-test.mjs
 ~~~
 
-For browser tests, install Playwright locally with npm install --no-save playwright, then run node work/check-clean.cjs and node work/month-test.cjs with Edge installed and the server running.
+Browser tests require Edge and Playwright. Run `npm install --no-save playwright` before running the browser checks. The session and Support Center tests use isolated fixture accounts. Push tests simulate delivery.
 
 ## Project files
 

@@ -1,0 +1,13 @@
+# SHWE Web Push local tests
+
+For Support alerts open Profile → Push Notification, select Support Center and save for the current role on this device. This category defaults to off. Submit a request, then use a separate authorized Admin session to reply, resolve or reopen it. Each staff update appears in Notification Center even with Push disabled. A notification click opens the Support filter after the matching account role is active. Open a notice and select Support Center to see the current thread. Viewing the notice alone leaves the thread unread. A browser notification contains no ticket text or identifier.
+
+Start SHWE Local and keep it running with Internet access. On the laptop open http://localhost:43127/ in a regular Edge or Chrome profile. Use separate browser profiles or phones for the rider and owner. The family viewer is not an app login.
+
+For Android USB tests, enable USB debugging on the test phones, connect them and authorize the laptop. Run Test-Android-Push.cmd and check the device list before forwarding. Use Chrome on each phone at http://localhost:43127/. Leave USB connected for this test. Disconnect and disable debugging afterwards. For wireless use, serve the full app through a trusted HTTPS reverse proxy with SHWE_ORIGIN set to its exact HTTPS origin and the forwarded Host preserved. A plain LAN-IP HTTP URL does not support Web Push. Do not expose the admin console or use the family tunnel for app access.
+
+Sign in, open the bell or Profile > Push Notification, choose categories, enable and allow notifications in the browser. Keep the session signed in. Press the test button. Success from the provider is not a delivery receipt. Close the SHWE tab on one phone and send a chat from the other after acceptance. Reopen and test arrival, PIN start and completion. Test both directions. Do not force-stop the browser or block its notifications.
+
+The optional nearby alert uses the saved Owner profile point within 5 km only if ordinary matching fails. It is not an assignment. Reopen and go Online with fresh GPS. Instant requests wait up to 60 seconds when an eligible standby alert is attempted. The scheduled booking window stays unchanged. The driver must be approved. App closure does not enable background GPS.
+
+Sign-out, expiry, password recovery and turning notifications off stop new sends. After a new login check the settings again. The VAPID private key is generated in the local SHWE Accounts data directory outside the project. Keep this file and the accounts database private. For a deployment, set SHWE_PUSH_SUBJECT to a contact URL or mailto address under your control. Use npm ci --ignore-scripts inside push if restoring its bundled dependencies.

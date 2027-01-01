@@ -1,0 +1,22 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+const browser=await chromium.launch({channel:'msedge',headless:true})
+try{
+const p=await browser.newPage({viewport:{width:378,height:840},timezoneId:'America/New_York'})
+p.setDefaultTimeout(3500)
+p.on('pageerror',e=>console.error(e.message))
+await p.goto('http://localhost:43127/',{waitUntil:'domcontentloaded'})
+await p.waitForTimeout(2600)
+await p.evaluate(()=>{data.customers.u={name:'Test',phone:'09000000000'};enter('user','u');quickDemo(1,true)})
+const act=a=>p.locator('[data-do="'+a+'"]').first().click()
+console.log(await p.locator('.rideChoice').evaluate(e=>[e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight]))
+await act('quickOpen')
+await act('close')
+await act('quickOwners')
+await act('quickPick:0')
+await act('quickMap')
+assert.ok(await p.evaluate(()=>vehicle===1&&fullRideMap()&&quickPreferred.demo))
+console.log('PASS Edge Quick Booking & Favourite Owner demo map')
+}finally{await browser.close()}
+})()

@@ -180,7 +180,11 @@ async function checkAlerts(){
   const response=await fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'alerts',tag})})
   const result=await response.json()
   if(data?.tag!==tag||busy)return
-  if(response.status===401)return login()
+  if(response.status===401){
+   if(data.demo)return login()
+   login()
+   return request('view')
+  }
   if(!response.ok)throw Error()
   if(String(result.permissions)!==String(data.permissions))return request('view')
   if(result.alerts.some(a=>!data.alerts.some(b=>b.id===a.id)))navigator.vibrate?.([250,100,250])
@@ -201,7 +205,12 @@ async function request(action,extra={}){
   const res=await fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,tag:data?.tag,...extra})})
   const result=await res.json()
   if(action==='logout'&&res.ok&&!data?.demo){login();location.replace('/');return}
-  if(res.status===401||action==='logout'){login();return}
+  if(res.status===401||action==='logout'){
+   const restore=data&&!data.demo&&action!=='logout'
+   login()
+   if(restore){busy=false;return await request('view')}
+   return
+  }
   if(!res.ok){message(({conflict:'ဤဖုန်းနံပါတ်တွင် အခြား Password အကောင့်ရှိပါသည်။',phone:'ဖုန်းနံပါတ် မကိုက်ညီပါ။',denied:'လုပ်ဆောင်ခွင့် မရှိပါ။',google:'Google အကောင့်ဖြစ်ပါသည်။',changed:'စာရင်းပြောင်းသွားပါပြီ။ ပြန်လည်ရယူပါ။',busy:'လက်ရှိခရီး ပြီးမှ ဆောင်ရွက်ပါ။',duplicate:'ယာဉ်နံပါတ် အသုံးပြုထားပြီးပါပြီ။',reason:'အကြောင်းရင်း ထည့်ပါ။'})[result.error]||'အချက်အလက် ပြန်စစ်ပါ။');return}
   if(action==='teamFind'){
    if(!$('#found')||overlay.hidden||$('#findPhone').value!==extra.phone)return
@@ -249,6 +258,7 @@ function draw(){
 
  if(!tab){
   html+=periodButton()+hero(list)
+  if(!data.demo&&data.access==='Admin'&&can('team'))html+=btn('support','Support Center <span id="helpCount"></span>','soft full')
   html+='<section class="card list">'+vehicle.map((v,i)=>{
    const label='<span>'+v+' · '+data.rates[i]+'%<small>Commission</small></span><b class="money">'+money(totals(list.filter(t=>t.v===i)).fee)+(data.access==='Admin'?' ›':'')+'</b>'
    return can('rates')?btn('rate:'+i,label,'line'):'<div class="line">'+label+'</div>'
@@ -262,6 +272,8 @@ function draw(){
   html+='<div id="filters"><input type="search" id="search" placeholder="'+(tab===3?'ခရီးစဉ် ID၊ အမည်၊ နေရာ':'အမည်၊ ဖုန်းနောက် ၄ လုံး'+(tab===1?'၊ ယာဉ်နံပါတ်':''))+'" value="'+esc(query)+'">'+opt('filter',filters[tab],filter)+(tab===3&&filter!==1?periodButton():'')+'</div><div id="results"></div>'
  }
  main.innerHTML=html;if(tab===4)roleList();if($('#results'))results();main.scrollTop=offset
+ const count=$('#helpCount')
+ if(count)supportCall({op:'count'},data.tag).then(x=>{if(count.isConnected&&x.count)count.textContent=' · '+x.count}).catch(()=>{})
 }
 const can=key=>data.permissions.includes(key)
 const permLabels={drivers:'Owner အတည်ပြု / ရပ်ဆိုင်း',riders:'User ရပ်ဆိုင်း / ပြန်ဖွင့်',trips:'ခရီးစဉ် ပယ်ဖျက်',sos:'SOS ကြည့်ရှု / ကူညီ',rates:'Commission နှုန်းပြင်',team:'Admin Team နှင့် Role စီမံ',reset:'Password Reset'}
@@ -334,6 +346,21 @@ function results(){
  btn('ride:'+data.rides.indexOf(p),'<span>'+name(p.user,'user')+'<small>'+esc(p.id)+' · '+money(p.cost)+'</small><small>'+stamp(p.date)+'</small></span>'+phase(p),'line'):
  btn('person:'+data.people.indexOf(p),'<span class="avatar">'+icon(tab)+'</span><span>'+esc(p.name)+'<small>'+esc(tab===1?p.plate:p.phone)+'</small></span>'+badge(p),'line')).join('')||'<div class="empty">စာရင်းမရှိပါ။</div>')+'</div>'+(filtered.length>limit?btn('more','ထပ်ကြည့်မည်','soft full'):'')
 }
+async function supportCall(req,tag){
+ const res=await fetch('/admin/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...req,action:'support',tag})})
+ const x=await res.json()
+ if(!res.ok)throw Object.assign(Error(),{code:x.error})
+ return x
+}
+async function supportOpen(){
+ const tag=data.tag
+ show('Support Center','<div id="helpDesk">…</div>')
+ const root=$('#helpDesk'),valid=()=>root.isConnected&&!overlay.hidden&&data?.tag===tag&&can('team')
+ try{
+  const {openDesk}=await import('/support.js')
+  if(valid())openDesk({root,valid,esc,staff:true,call:req=>supportCall(req,tag)})
+ }catch{if(valid())root.textContent='ပြန်ဖွင့်ကြည့်ပါ။'}
+}
 function show(title,content){
  $('#message').hidden=true
  panel.innerHTML='<div class="row"><h2>'+esc(title)+'</h2><button aria-label="ပိတ်မည်" data-act="close" class="icon soft">'+icon(6)+'</button></div>'+content
@@ -360,6 +387,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]')
  if(!b)return
  const [a,n,f]=b.dataset.act.split(':'),i=Number(n)
+ if(a==='support')return supportOpen()
  if(a==='shweLogin'){location.assign('/#user-login');return}
  if(a==='demo'||a==='logout')return request(a)
  if(a==='finOpen'||a==='finYear')return finPicker(adminMonth(),i)

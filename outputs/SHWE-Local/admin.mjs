@@ -150,7 +150,7 @@ function manage(s,b,result){
  const actor=db.prepare('SELECT name FROM users WHERE id=?').get(s.uid??null)?.name||'Local Admin'
  db.prepare('INSERT INTO admin_log VALUES(?,?,?,?)').run(Date.now(),b.action,target.name,[actor,detail,reason].filter(Boolean).join(' · '))
 }
-export function adminService(db,dispatch){
+export function adminService(db,dispatch,support){
  setup(db)
  const sessions=new Map()
  const drop=k=>{const s=sessions.get(k);if(s?.demo){s.dispatch.stop();s.db.close()}sessions.delete(k)}
@@ -169,7 +169,7 @@ export function adminService(db,dispatch){
    const allowed=member && member.id===b.uid && access
    return send(200,allowed?{admin:true,ttl:member.until-Date.now()}:{admin:false})
   }
-  const cookie=(token,age)=>res.setHeader('Set-Cookie','shwe_admin='+token+'; Path=/admin; HttpOnly; SameSite=Strict; Max-Age='+age)
+  const cookie=(token,age)=>res.setHeader('Set-Cookie','shwe_admin='+token+'; Path=/admin; HttpOnly; SameSite=Strict'+(age==null?'':'; Max-Age='+age))
   if(b.action==='logout'){drop(key);cookie('',0);return send(200,{})}
   const bound=!!access && b.action==='view' && !b.tag && (!s || s.demo)
   if(bound||b.action==='demo'){
@@ -179,10 +179,15 @@ export function adminService(db,dispatch){
    s={...demo?sample():{db,dispatch},demo,sid:member?.sid,uid:member?.id,end:demo?Date.now()+1800000:member.until,tag:randomBytes(12).toString('hex')}
    s.bound=bound
    s.access=bound?access:'Admin'
-   sessions.set(key,s);cookie(key,Math.max(1,Math.ceil((s.end-Date.now())/1000)))
+   sessions.set(key,s);cookie(key,bound&&member.hardEnd?null:Math.max(1,Math.ceil((s.end-Date.now())/1000)))
   }else{
    if(!s||s.end<=Date.now()||b.tag&&b.tag!==s.tag)return send(401,{error:'expired'})
+   if(s.bound)s.end=member.until
    s.permissions=currentRights(s)
+   if(b.action==='support'){
+    if(!support||!s.bound||s.demo||s.tag!==b.tag||access!=='Admin'||!s.permissions.includes('team'))return send(403,{error:'denied'})
+    return support(send,s.uid,b,true)
+   }
    if(b.action==='alerts')return send(200,{permissions:s.permissions,alerts:s.permissions.includes('sos')?s.dispatch.safety.alerts():[]})
    if(b.action!=='view'){
     if(s.tag!==b.tag)return send(403,{error:'expired'})

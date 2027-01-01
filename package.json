@@ -8,9 +8,10 @@
   "scripts": {
     "start": "node outputs/SHWE-Local/server.mjs",
     "routing": "node outputs/SHWE-Local/routing/setup.mjs",
-    "test": "node work/shwe-preview.cjs && node work/gps-test.cjs && node work/earnings-test.cjs && node work/admin-test.mjs && node work/team-test.mjs && node work/safety-test.mjs"
+    "test": "node work/shwe-preview.cjs && node work/gps-test.cjs && node work/earnings-test.cjs && node work/admin-test.mjs && node work/team-test.mjs && node work/safety-test.mjs && node work/session-life.mjs && node work/phase16-test.mjs"
   },
   "dependencies": {
-    "jose": "6.3.1"
+    "jose": "6.3.1",
+    "web-push": "4.0.0"
   }
 }

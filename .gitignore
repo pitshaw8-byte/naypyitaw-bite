@@ -11,3 +11,6 @@ node_modules/
 sms-config.json
 work/*.png
 outputs/SHWE-Android.html
+
+push-vapid.json
+outputs/SHWE-Local/test-*.mjs
