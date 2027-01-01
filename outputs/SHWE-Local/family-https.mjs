@@ -62,8 +62,8 @@ const control=http.createServer(async(req,res)=>{
  try{
   const b=await input(req,1500000)
   if(b.op==='start'&&origin&&point(b.a)&&point(b.b)&&typeof b.geometry==='string'&&demos.size<32){
-   const token='test-'+secret(),writer=secret(),v=b.v===1?1:0
-   demos.set(token,{writer,until:Date.now()+14400000,at:Date.now(),phase:b.phase===5?5:2,vehicle:point(b.vehicle),route:{role:'user',a:point(b.a),b:point(b.b),geometry:b.geometry,v,driver:{name:'ကိုမိုး',plate:v?'DEMO-03':'DEMO-02',brand:v?'Bajaj RE':'Honda Click'}}})
+   const token='test-'+secret(),writer=secret(),v=[0,1,2].includes(b.v)?b.v:0
+   demos.set(token,{writer,until:Date.now()+14400000,at:Date.now(),phase:b.phase===5?5:2,vehicle:point(b.vehicle),route:{role:'user',a:point(b.a),b:point(b.b),geometry:b.geometry,v,driver:{name:'ကိုမိုး',plate:['DEMO-02','DEMO-03','DEMO-EV'][v],brand:['Honda Click','Bajaj RE','EV Auto'][v],color:['အပြာ','အဝါ','အစိမ်း'][v]}}})
    return send(200,{token,writer,origin})
   }
   const s=demos.get(b.token)

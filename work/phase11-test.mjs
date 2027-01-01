@@ -52,7 +52,7 @@ async function ride(r,d,v,cancel=false,points=0){
  return (await api(d)).trips[0]
 }
 try{
-for(const v of [0,1]){
+for(const v of [0,1,2]){
  const r='new'+v,d='dNew'+v,u='inviter'+v,o='dInviter'+v,other='other'+v
  for(const uid of [r,d,u,o,other])register(uid,v)
  register('dup'+v,v,phoneFor(u))

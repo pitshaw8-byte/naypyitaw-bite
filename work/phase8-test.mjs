@@ -25,7 +25,7 @@ async function api(uid,b={},expected=200){
  await dispatch((code,value)=>{assert.equal(code,expected,uid+' '+JSON.stringify(value).slice(0,150));out=value},{id:uid},{role:uid.startsWith('d')?'owner':'user',uid,...b})
  return out
 }
-for(const v of [0,1]){
+for(const v of [0,1,2]){
  const uid='r'+v,far='dFav'+v,near='dNear'+v,third='dLate'+v
  const a=pos(16.7746,96.1588),b=pos(16.798,96.149)
  setup(uid,'user');setup('other'+v,'user')

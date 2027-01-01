@@ -19,11 +19,11 @@ function sample(){
  for(const [i,name] of ['ကိုအောင်','မစု','ကိုမင်း','နှင်းဝေ','ထက်နိုင်','ဇင်မေ'].entries()){
   const id='demo'+i
   db.prepare('INSERT INTO users VALUES(?,?,?)').run(id,'0900000000'+i,name)
-  add.run(id,i<3?'owner':'user',JSON.stringify({name,v:i%2,town:'ရန်ကုန်',plate:'DEMO-'+i,brand:i%2?'Bajaj':'Honda',color:'အပြာ'}))
+  add.run(id,i<3?'owner':'user',JSON.stringify({name,v:i%3,town:'ရန်ကုန်',plate:'DEMO-'+i,brand:['Honda','Bajaj','EV Auto'][i%3],color:'အပြာ'}))
  }
  db.exec('CREATE TABLE rides(id TEXT PRIMARY KEY,rider TEXT,driver TEXT,phase INTEGER,details TEXT)')
  for(let i=0;i<24;i++){
-  const phase=i===0?3:i%7===0?7:6,cost=2500+i*200,v=i%2,date=Date.now()-i*13600000
+  const phase=i===0?3:i%7===0?7:6,cost=2500+i*200,v=i%3,date=Date.now()-i*13600000
   const t={id:'DEMO-'+(200+i),user:'demo'+(3+i%3),owner:'demo'+v,phase,date,cost,v,rate:10,m:2000+i*95,a:{n:'မြို့မဈေး'},b:{n:'ဘူတာကြီး'}}
   if(phase===6)Object.assign(t,{fee:cost/10,finishedAt:date+600000})
   db.prepare('INSERT INTO rides VALUES(?,?,?,?,?)').run(t.id,t.user,t.owner,phase,JSON.stringify(t))
@@ -59,9 +59,9 @@ function change(db,d,b){
   if(!d.safety.resolve(id,action))return 'changed'
   label='SOS · '+id.slice(0,8)
  }else if(action==='rate'){
-  if(![0,1].includes(id)||!Number.isInteger(b.rate)||b.rate<0||b.rate>100)return 'invalid'
+  if(![0,1,2].includes(id)||!Number.isInteger(b.rate)||b.rate<0||b.rate>100)return 'invalid'
   if(!db.prepare('UPDATE commission SET rate=? WHERE vehicle=? AND rate=?').run(b.rate,id,b.old).changes)return 'changed'
-  label=id?'သုံးဘီး':'ဆိုင်ကယ်';note=b.old+'% → '+b.rate+'%'
+  label=['ဆိုင်ကယ်','သုံးဘီး','EV သုံးဘီး'][id];note=b.old+'% → '+b.rate+'%'
  }else if(action==='cancel'){
   if(!d.cancelOffer(id,b.phase,'Admin · '+reason.trim()))return 'changed'
   label=id

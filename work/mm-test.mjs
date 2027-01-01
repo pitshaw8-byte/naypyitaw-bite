@@ -60,12 +60,12 @@ for(const {r,d,trip} of pairs){
 }
 console.log('PASS Myanmar service areas, profile checks, adjacent countries, 16 concurrent bookings, busy drivers, access checks and completion')
 
-for(const v of [0,1]){
+for(const v of [0,1,2]){
  const uid='test'+v,near='dNear'+v,far='dFar'+v,other='dOther'+v
  const a=pos(16.7746,96.1588),b=pos(16.798,96.149)
  setup(uid,'user')
  const quote=await api(uid,{action:'quote',a,b,v})
- for(const [id,kind,loc] of [[far,v,b],[other,1-v,a],[near,v,pos(16.776,96.159)]]){
+ for(const [id,kind,loc] of [[far,v,b],[other,v===2?1:1-v,a],[near,v,pos(16.776,96.159)]]){
   setup(id,'owner',kind)
   await api(id,{online:true,loc,time:Date.now()})
   assert.equal((await api(id)).trips.length,0)

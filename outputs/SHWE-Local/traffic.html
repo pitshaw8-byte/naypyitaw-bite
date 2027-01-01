@@ -50,7 +50,7 @@ function draw(){
    meArea.setRadius(d.accuracy||0)
    meDot.setMap(map);meArea.setMap(map)
   }else{meDot?.setMap(null);meArea?.setMap(null)}
-  for(const [id,position,content] of [['a',d.a,'A'],['b',d.b,'B'],['car',d.car,d.v?'🛺':'🛵']]){
+  for(const [id,position,content] of [['a',d.a,'A'],['b',d.b,'B'],['car',d.car,d.v===2?'⚡🛺':d.v?'🛺':'🛵']]){
    let mark=marks.get(id)
    if(!position){mark?.close();marks.delete(id);continue}
    if(!mark){

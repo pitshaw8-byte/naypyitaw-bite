@@ -64,7 +64,7 @@ export function referrals(db,phoneFor,eligible){
  }
  // Called inside the same synchronous transaction as the completed ride.
  function settle(t){
-  if(![0,1].includes(t.v)||!t.startedAt||!(t.cost>0)||t.user===t.owner)return
+  if(![0,1,2].includes(t.v)||!t.startedAt||!(t.cost>0)||t.user===t.owner)return
   const available=summary.get(t.owner,'owner').earned-used.get(t.owner).spent
   const credit=Math.min(available,t.fee)
   if(credit>0){

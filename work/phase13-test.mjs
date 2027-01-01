@@ -51,7 +51,7 @@ const events=()=>delivered.map(([uid,p])=>uid+':'+p.type)
 const real=Date.now
 let now=real();Date.now=()=>now
 try{
-for(const v of [0,1]){
+for(const v of [0,1,2]){
  const r='r'+v,d='d'+v,a=pos(16.7746,96.1588),b=pos(16.798,96.149)
  setup(r,'user');setup(d,'owner',v)
  db.prepare("UPDATE profiles SET details=json_set(details,'$.loc',json(?)) WHERE uid=?").run(JSON.stringify(a),d)

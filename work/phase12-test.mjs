@@ -26,7 +26,7 @@ async function api(uid,b={},expected=200){
  return out
 }
 try{
-for(const v of [0,1]){
+for(const v of [0,1,2]){
  const u='r'+v,d='d'+v,other='x'+v,wrong='dx'+v
  setup(u,'user');setup(d,'owner',v);setup(other,'user');setup(wrong,'owner',v)
  const book=async()=>{

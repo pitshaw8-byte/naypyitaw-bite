@@ -11,7 +11,7 @@ function profileCheck(p,role){
   if(!p.contact)bad.contact='အမည် ဖြည့်ပါ'
   if(!/^09\d{7,9}$/.test(p.emergency||''))bad.emergency='ဖုန်းနံပါတ် စစ်ပါ'
  }
- if(![0,1].includes(p.v))bad.v='ယာဉ်ရွေးပါ'
+ if(![0,1,2].includes(p.v))bad.v='ယာဉ်ရွေးပါ'
  if(owner){
   if(!Number.isInteger(+p.year)||+p.year<1950||+p.year>new Date().getFullYear()+1)bad.year='ခုနှစ် စစ်ပါ'
   if(!Number.isInteger(+p.seats)||+p.seats<1||+p.seats>(p.v?9:1))bad.seats='လူဦးရေ စစ်ပါ'

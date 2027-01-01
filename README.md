@@ -2,7 +2,7 @@
 
 [**Open web demo**](https://pitshaw8-byte.github.io/naypyitaw-bite/) · [Download current source](https://github.com/pitshaw8-byte/naypyitaw-bite/archive/refs/heads/main.zip) · [Classic demo](https://pitshaw8-byte.github.io/naypyitaw-bite/classic.html)
 
-**SHWE** သည် ဆိုင်ကယ်နှင့် သုံးဘီး ခရီးစဉ်များအတွက် မြန်မာဘာသာဖြင့် စမ်းသပ်နိုင်သော ဝဘ်အက်ပ်ဖြစ်ပါတယ်။ မူလ Naypyitaw Bite demo မှ ဆက်လက်တည်ဆောက်ထားပါတယ်။
+**SHWE** သည် ဆိုင်ကယ်၊ သုံးဘီးနှင့် EV သုံးဘီး ခရီးစဉ်များအတွက် မြန်မာဘာသာဖြင့် စမ်းသပ်နိုင်သော ဝဘ်အက်ပ်ဖြစ်ပါတယ်။ မူလ Naypyitaw Bite demo မှ ဆက်လက်တည်ဆောက်ထားပါတယ်။
 
 | စမ်းသပ်လိုသည့်အပိုင်း | ဖွင့်ရန် |
 | --- | --- |
@@ -12,6 +12,20 @@
 | လမ်းကြောင်း၊ အကောင့်၊ Admin နှင့် Live Booking | [Local setup](#local-setup) |
 
 **စမ်းသပ်ရန်သာ** — အများသုံး demo တွင် နမူနာအချက်အလက်သာ သုံးပါ။ ယာဉ်အစစ်ခေါ်ခြင်း၊ ငွေလွှဲခြင်းနှင့် အရေးပေါ်ဝန်ဆောင်မှုသို့ ဆက်သွယ်ခြင်း မရှိပါ။ မြေပုံအတွက် တည်နေရာခွင့်ပြုချက်ကို ငြင်းနိုင်ပါတယ်။
+
+## Choose your ride
+
+<img src="docs/ride-choice.png" width="302" alt="SHWE mobile ride picker with three illustrated vehicle cards">
+
+| Vehicle | Minimum fare | Road profile |
+| --- | ---: | --- |
+| ဆိုင်ကယ် · Motorcycle | 1,500 MMK | Motorcycle |
+| သုံးဘီး · Three-wheeler | 2,500 MMK | Three-wheeler |
+| EV သုံးဘီး · Electric three-wheeler | 2,500 MMK | Three-wheeler |
+
+Owners choose their vehicle during registration. EV bookings only match approved EV Owners. The two three-wheeler categories share road rules and initial fares. Admins can adjust their commissions separately.
+
+<img src="docs/owner-vehicles.png" width="332" alt="Owner registration with EV selected">
 
 ## Screens
 
@@ -34,7 +48,7 @@
 
 ## Core features
 
-- **User** — motorcycle or three-wheeler selection, GPS pickup, destination pins, favorites, trip history and a road-based quote before booking.
+- **User** — motorcycle, three-wheeler or electric three-wheeler selection, GPS pickup, destination pins, favorites, trip history and a road-based quote before booking.
 - **Owner** — profiles, approval, incoming offers, optional phone calls during accepted trips, ride PIN and earnings CSV.
 - **Finance** — select a month, Week 1–4 (1–7, 8–14, 15–21, 22–28) or custom dates. Month includes every date through month-end, including the 29th–31st. Local device time is used.
 - **Admin** — commission on Home, User and Owner management, team permissions, SHWE password recovery and activity logs.

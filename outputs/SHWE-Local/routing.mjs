@@ -4,7 +4,7 @@ import {join} from 'node:path'
 import geo from './myanmar.cjs'
 const base='http://127.0.0.1:43128'
 const dir=join(process.env.LOCALAPPDATA,'SHWE','Routing')
-export const fares=[[1000,400,1500],[1500,600,2500]]
+export const fares=[[1000,400,1500],[1500,600,2500],[1500,600,2500]]
 export function fare(m,v){
  const [fixed,unit,min]=fares[v]
  return Math.max(min,Math.ceil((fixed*1000000+Math.round(m*1000)*unit)/100000000)*100)
@@ -56,7 +56,7 @@ function encode(coords){
  return result
 }
 export async function road(a,b,v,{pickup=false}={}){
- if(!geo.inMyanmar(a)||!geo.inMyanmar(b)||![0,1].includes(v))throw new RoutingError('noRoute')
+ if(!geo.inMyanmar(a)||!geo.inMyanmar(b)||![0,1,2].includes(v))throw new RoutingError('noRoute')
  const q=new URLSearchParams({profile:v?'threewheel':'moto',instructions:'false',points_encoded:'false',way_point_max_distance:'1',locale:'en'})
  for(const p of [a,b])q.append('point',ll(p).map(c=>c.toFixed(7)).join(','))
  let data

@@ -19,7 +19,7 @@ export function createDispatch(db,phoneFor=()=>null,push=null){
   if(t.owner)notify(t.owner,'owner',type,undefined,t.id)
  }
  db.exec(`CREATE TABLE IF NOT EXISTS commission(vehicle INTEGER PRIMARY KEY,rate INTEGER NOT NULL);
- INSERT OR IGNORE INTO commission VALUES(0,10),(1,10);
+ INSERT OR IGNORE INTO commission VALUES(0,10),(1,10),(2,10);
  CREATE TABLE IF NOT EXISTS rider_favorites(
   rider TEXT NOT NULL,driver TEXT NOT NULL,ref TEXT UNIQUE NOT NULL,ride TEXT NOT NULL,
   PRIMARY KEY(rider,driver));
@@ -358,7 +358,7 @@ export function createDispatch(db,phoneFor=()=>null,push=null){
     return send(200,{records:rows.map(row=>JSON.parse(row.details))})
    }
    const {id,rating,method,v}=b,a=pin(b.a),dest=pin(b.b)
-   if(typeof id!=='string'||!/^DEMO-[a-z0-9-]{8,64}$/.test(id)||![1,2,3,4,5].includes(rating)||!['Cash','KPay','Wave Pay'].includes(method)||![0,1].includes(v)||!a||!dest)return invalid()
+   if(typeof id!=='string'||!/^DEMO-[a-z0-9-]{8,64}$/.test(id)||![1,2,3,4,5].includes(rating)||!['Cash','KPay','Wave Pay'].includes(method)||![0,1,2].includes(v)||!a||!dest)return invalid()
    const find=db.prepare('SELECT details FROM demo_history WHERE rider=? AND id=?')
    const existing=find.get(uid,id)
    if(existing)return send(200,{record:JSON.parse(existing.details)})
@@ -380,7 +380,7 @@ export function createDispatch(db,phoneFor=()=>null,push=null){
   }
   if(action==='quote'){
    const a=pin(b.a),dest=pin(b.b),v=b.v
-   if(owner||!a||!dest||![0,1].includes(v)||busy(uid)||mmDistance(a,dest)<1)return invalid()
+   if(owner||!a||!dest||![0,1,2].includes(v)||busy(uid)||mmDistance(a,dest)<1)return invalid()
    const r=await road(a,dest,v)
    if(busy(uid))return invalid()
    const quoteId=randomUUID()
@@ -428,7 +428,7 @@ export function createDispatch(db,phoneFor=()=>null,push=null){
     if(b.online&&drivers.get(uid)?.at===t.startedAt)observe(uid,drivers.get(uid),b)
    }else if(owner&&t.phase===5&&action==='finish'){
     const done={...t,phase:6,finishedAt:Date.now(),fee:Math.round((t.baseFare??t.cost)*t.rate/100)-(t.discount||0)}
-    if([0,1].includes(t.v)&&t.cost>0)done.earned=Math.floor(t.cost/500)
+    if([0,1,2].includes(t.v)&&t.cost>0)done.earned=Math.floor(t.cost/500)
     db.exec('BEGIN IMMEDIATE')
     try{
      if(ready&&p.v===t.v&&p.plate===t.driver?.plate)referral.settle(done)
@@ -490,7 +490,7 @@ export function createDispatch(db,phoneFor=()=>null,push=null){
    delete t.wakeUntil;delete t.skipped;delete t.attempts;delete t.options
    trips.push(t)
   }
-  if(!owner&&loc&&!busy(uid)&&[0,1].includes(b.vehicle)){
+  if(!owner&&loc&&!busy(uid)&&[0,1,2].includes(b.vehicle)){
    let count=0
    for(const d of drivers.values()){
     if(d.v!==b.vehicle||d.id===uid||busy(d.id)||mmDistance(loc,d.loc)>radius)continue

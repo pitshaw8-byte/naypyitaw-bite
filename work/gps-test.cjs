@@ -18,7 +18,7 @@ function app(){
 const rider=app(),driver=app(),u=rider.run,d=driver.run
 assert.equal(rider.watches.length,0)
 u("data.customers.u={name:'Test',phone:'09000000000'};enter('user','u')")
-assert.equal((rider.root.innerHTML.match(/data-do="chooseRide:/g)||[]).length,2)
+assert.equal((rider.root.innerHTML.match(/data-do="chooseRide:/g)||[]).length,3)
 assert.doesNotMatch(rider.root.innerHTML,/id="roads"/)
 u("handle('chooseRide:1')")
 assert.equal(u('vehicle'),1)
@@ -62,7 +62,7 @@ rider.watches[1].fail({code:1});assert.equal(u('gpsState'),'denied');assert.equa
 u("enter('owner','fleet')");assert.equal(u('gpsSession'),'');assert.ok(rider.watches[1].off)
 d("enter('user','u')");driver.feed(a,8,0,driver.watches[0]);assert.equal(d('gpsPoint()'),null)
 console.log('PASS foreground location, map, pickup, live vehicle, accuracy, area, offline, visibility, stale fix, refresh, denial, fleet and account change')
-for(const i of [0,1]){
+for(const i of [0,1,2]){
  const ride=app(),go=ride.run
  go("data.customers.u={name:'Test',phone:'09000000000'};enter('user','u')")
  ride.feed(a)

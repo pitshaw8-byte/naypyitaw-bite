@@ -27,7 +27,7 @@ async function api(uid,b={},expected=200){
 }
 const list=(uid,op='list',ref,expected=200,role=uid.startsWith('d')?'owner':'user')=>api(uid,{action:'notifications',op,ref,role},expected)
 try{
-for(const v of [0,1]){
+for(const v of [0,1,2]){
  const r='r'+v,d='d'+v,other='z'+v
  setup(r,'user');setup(r,'owner',v);setup(d,'owner',v);setup(other,'user')
  const a=pos(16.7746,96.1588),b=pos(16.798,96.149)

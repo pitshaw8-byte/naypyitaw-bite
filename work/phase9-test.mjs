@@ -30,7 +30,7 @@ let now=Math.ceil(real()/60000)*60000
 Date.now=()=>now
 const min=60000
 try{
-for(const v of [0,1]){
+for(const v of [0,1,2]){
  const uid='r'+v,d='d'+v,z='z'+v,far='dfar'+v
  const a=pos(16.7746,96.1588),b=pos(16.798,96.149)
  setup(uid,'user');setup(z,'user');setup(d,'owner',v);setup(far,'owner',v)

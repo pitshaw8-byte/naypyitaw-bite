@@ -92,7 +92,7 @@ function street(d,car,p){
  if(p&&d.role==='user'&&!demo)content+=dot(p,'#008461','●')
  if(car){
   const [x,y]=at(car)
-  const symbol=d.v?'<path d="M-10 4v-11H5l6 11Z M2-7V4 M-10 4h20"/>':'<path d="M-8 4h9l5-9H2M-7-1h6l2 5M5-5l3 9"/>'
+  const symbol=d.v===2?'<path d="M-10 4v-11H5l6 11Z M-1-6l-4 5h4l-2 4 6-6h-5Z"/>':d.v?'<path d="M-10 4v-11H5l6 11Z M2-7V4 M-10 4h20"/>':'<path d="M-8 4h9l5-9H2M-7-1h6l2 5M5-5l3 9"/>'
   content+='<g transform="translate('+x+' '+y+')"><circle r="17" fill="#0c3251" stroke="white" stroke-width="3"/><g fill="none" stroke="#ffdb57" stroke-linejoin="round" stroke-width="2">'+symbol+'<circle cx="-8" cy="5" r="3"/><circle cx="8" cy="5" r="3"/></g></g>'
  }
  el('plot').innerHTML=content
@@ -107,7 +107,7 @@ function update(){
  el('movingTime').textContent=clock
  el('driver').textContent=d.driver?.name||'ယာဉ်ပိုင်ရှင်'
  el('plate').textContent=d.driver?.plate||'—'
- el('model').textContent=[d.v?'သုံးဘီး':'ဆိုင်ကယ်',d.driver?.brand,d.driver?.color].filter(Boolean).join(' · ')
+ el('model').textContent=[['ဆိုင်ကယ်','သုံးဘီး','EV သုံးဘီး'][d.v],d.driver?.brand,d.driver?.color].filter(Boolean).join(' · ')
  el('who').textContent=car?(demo?'နမူနာယာဉ် တည်နေရာ':'ယာဉ်၏ လက်ရှိနေရာ'):p?'ယာဉ် GPS မရပါ · မျှဝေသူ၏ နေရာ':'GPS မရသေးပါ။ SHWE ကို ဖွင့်ထားပေးပါ။'
  el('position').textContent=target?coord(target):''
  el('age').textContent=target?'GPS · '+new Date(last-target.age).toLocaleTimeString():''
